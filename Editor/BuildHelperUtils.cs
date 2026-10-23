@@ -22,6 +22,26 @@ namespace UnityEditor.XR.OpenXR
             return false;
         }
 
+        internal static void RemoveActiveLoaders(BuildTargetGroup targetGroup, System.Type loader)
+        {
+            var settings = XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(targetGroup);
+            if (!settings)
+                return;
+
+            RemoveActiveLoaders(settings.Manager, loader);
+        }
+
+        internal static void RemoveActiveLoaders(XRManagerSettings manager, System.Type loader)
+        {
+            foreach (var activeLoader in manager.activeLoaders.Where(loader.IsInstanceOfType).ToList())
+            {
+                manager.TryRemoveLoader(activeLoader);
+            }
+
+            EditorUtility.SetDirty(manager);
+            AssetDatabase.SaveAssetIfDirty(manager);
+        }
+
         public int callbackOrder => -100;
 
         public void OnPreprocessBuild(BuildReport report)
@@ -43,7 +63,7 @@ namespace UnityEditor.XR.OpenXR
                     var allSettings = AssetDatabase.LoadAssetAtPath(path, typeof(XRGeneralSettingsPerBuildTarget)) as XRGeneralSettingsPerBuildTarget;
                     if (allSettings != null)
                     {
-#if UNITY_6000_7_OR_NEWER
+#if XRM_4_7_0_OR_NEWER
                         EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, allSettings, true);
 #else
                         EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, allSettings, true);

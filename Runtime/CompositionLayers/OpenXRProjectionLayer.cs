@@ -32,10 +32,23 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
 
                 if (rigTextures != null)
                 {
-                    foreach (var renderTexture in rigTextures)
+                    for (int i = 0; i < rigTextures.Length; i++)
                     {
-                        renderTexture.Release();
+                        var renderTexture = rigTextures[i];
+                        if (renderTexture == null)
+                            continue;
+
+                        var camera = rigCameras != null && i < rigCameras.Length ? rigCameras[i] : null;
+                        if (camera != null && camera.targetTexture == renderTexture)
+                            camera.targetTexture = null;
+
+                        if (Application.isPlaying)
+                            UnityEngine.Object.Destroy(renderTexture);
+                        else
+                            UnityEngine.Object.DestroyImmediate(renderTexture);
                     }
+
+                    rigTextures = null;
                 }
             }
         }
@@ -67,6 +80,8 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             }
 
             Application.onBeforeRender -= OnBeforeRender;
+            RenderPipelineManager.endCameraRendering -= OnCameraEndRendering;
+            Camera.onPostRender -= OnCameraPostRender;
             base.Dispose(disposing);
         }
 
@@ -213,7 +228,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                     return false;
                 }
 
-                m_ProjectionData.Add(layer.Id, new ProjectionData
+                SetProjectionData(layer.Id, new ProjectionData
                 {
                     layer = layer,
                     nativeViews = nativeViews,
@@ -255,7 +270,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                 rightCamera.enabled = false;
             }
 
-            m_ProjectionData.Add(layer.Id, new ProjectionData
+            SetProjectionData(layer.Id, new ProjectionData
             {
                 layer = layer,
                 nativeViews = nativeViews,
@@ -265,6 +280,14 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             });
 
             return true;
+        }
+
+        static void SetProjectionData(int layerId, ProjectionData projectionData)
+        {
+            if (m_ProjectionData.Remove(layerId, out var existingProjectionData))
+                existingProjectionData.Dispose();
+
+            m_ProjectionData.Add(layerId, projectionData);
         }
 
         /// <summary>

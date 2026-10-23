@@ -310,6 +310,8 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         bool isRegisteredOnBeforeRender;
         Dictionary<int, LayerRenderInfo> m_RenderInfos = new();
         Dictionary<int, CompositionLayerManager.LayerInfo> m_LayerInfos = new();
+        Dictionary<int, SwapchainCreateInfo> m_PendingSwapchainCreateInfos = new();
+        Dictionary<int, int> m_NativeLayerSwapchainVersions = new();
 
         NativeArray<T> m_ActiveNativeLayers;
         NativeArray<int> m_ActiveNativeLayerOrders;
@@ -403,6 +405,10 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                     OpenXRLayerUtility.WriteToRenderTexture(container.Texture, renderTexture);
                     swapchainImageInfo.IsWritten = true;
                 }
+
+                // SetActiveLayer sets this again each frame the layer is submitted by this handler, so a handler whose
+                // layer changed type stops writing into the swapchain it now shares with the new type's handler.
+                container.IsActiveLayer = false;
             }
         }
 
@@ -421,11 +427,17 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
 
             if (!m_nativeLayers.TryGetValue(layerInfo.Id, out var nativeLayer))
             {
-                if (texturesExtension != null && texturesExtension.TextureAdded)
+                // A layer whose LayerData type changed reaches the new type's handler as a modification.
+                if (!m_LayerInfos.ContainsKey(layerInfo.Id))
+                {
+                    CreateLayer(layerInfo);
+                }
+                else if (texturesExtension != null && texturesExtension.TextureAdded)
                 {
                     texturesExtension.TextureAdded = false;
                     CreateLayer(layerInfo);
                 }
+
                 return;
             }
 
@@ -442,6 +454,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         public virtual void RemoveLayer(int removedLayerId)
         {
             OpenXRLayerUtility.ReleaseSwapchain(removedLayerId);
+            OpenXRLayerSwapchainRegistry.Remove(removedLayerId);
             if (m_LayerInfos.ContainsKey(removedLayerId))
             {
                 OpenXRLayerUtility.RemoveActiveLayer(m_LayerInfos[removedLayerId].Layer.Order);
@@ -449,6 +462,8 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             m_nativeLayers.Remove(removedLayerId);
             m_LayerInfos.Remove(removedLayerId);
             m_RenderInfos.Remove(removedLayerId);
+            m_PendingSwapchainCreateInfos.Remove(removedLayerId);
+            m_NativeLayerSwapchainVersions.Remove(removedLayerId);
         }
 
         /// <summary>
@@ -459,6 +474,9 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         /// being set to active.</param>
         public virtual void SetActiveLayer(CompositionLayerManager.LayerInfo layerInfo)
         {
+            if (!TryUseLayerSwapchain(layerInfo))
+                return;
+
             if (!m_nativeLayers.TryGetValue(layerInfo.Id, out var nativeLayer))
                 return;
 
@@ -471,6 +489,39 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             m_ActiveNativeLayers[m_ActiveNativeLayerCount] = m_nativeLayers[layerInfo.Id];
             m_ActiveNativeLayerOrders[m_ActiveNativeLayerCount] = layerInfo.Layer.Order;
             ++m_ActiveNativeLayerCount;
+        }
+
+        // A layer that changed LayerData type can reach this handler after this frame's update, and its swapchain may
+        // have been created or replaced by another type's handler. Returns false when the native layer must not be
+        // submitted because its swapchain is being rebuilt.
+        bool TryUseLayerSwapchain(CompositionLayerManager.LayerInfo layerInfo)
+        {
+            var layerId = layerInfo.Id;
+            if (!m_LayerInfos.ContainsKey(layerId))
+                CreateLayer(layerInfo);
+
+            var isBuiltOnSwapchain = m_NativeLayerSwapchainVersions.TryGetValue(layerId, out var builtVersion);
+            if (!isBuiltOnSwapchain && !m_PendingSwapchainCreateInfos.ContainsKey(layerId))
+                return true;
+
+            if (!OpenXRLayerSwapchainRegistry.TryGet(layerId, out var swapchain))
+                return !isBuiltOnSwapchain;
+
+            if (!isBuiltOnSwapchain || swapchain.Version != builtVersion)
+            {
+                m_nativeLayers.Remove(layerId);
+                m_NativeLayerSwapchainVersions.Remove(layerId);
+                m_RenderInfos.Remove(layerId);
+                CreateSwapchainAsync(layerInfo);
+            }
+
+            // Another type's handler wrote the shared images since this handler did. Clear its record of them but keep
+            // the texture, so a resize during the other handler's turn is still detected.
+            if (OpenXRLayerSwapchainRegistry.SetUser(layerId, this)
+                && m_RenderInfos.TryGetValue(layerId, out var layerRenderInfo))
+                layerRenderInfo.SwapchainImageInfos.Clear();
+
+            return true;
         }
 
         /// <summary>
@@ -498,6 +549,8 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                 m_LayerInfos.Clear();
                 m_nativeLayers.Clear();
                 m_RenderInfos.Clear();
+                m_PendingSwapchainCreateInfos.Clear();
+                m_NativeLayerSwapchainVersions.Clear();
             }
 
             if (m_ActiveNativeLayers.IsCreated)
@@ -527,6 +580,24 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             var success = CreateSwapchain(layerInfo, out var swapChainInfo);
             if (!success)
                 return;
+
+            if (OpenXRLayerSwapchainRegistry.TryGet(layerInfo.Id, out var liveSwapchain))
+            {
+                if (liveSwapchain.CanBeReusedFor(
+                        swapChainInfo.nativeStruct, swapChainInfo.isExternalSurface, swapChainInfo.isStereo))
+                {
+                    BuildOnLiveSwapchain(layerInfo, liveSwapchain);
+                    return;
+                }
+
+                // Native reuses a layer's swapchain by id, so one that doesn't fit stays with the type it was made for.
+                Debug.LogWarning($"Composition layer '{layerInfo.Layer.name}' changed to "
+                    + $"{layerInfo.Layer.LayerData.GetType().Name}, but its swapchain was created for a layer type "
+                    + "that needs a different one, so it won't render. Recreate the layer to change it to this type.");
+                return;
+            }
+
+            m_PendingSwapchainCreateInfos[layerInfo.Id] = swapChainInfo;
 
             if (swapChainInfo.isStereo)
                 OpenXRLayerUtility.CreateStereoSwapchain(
@@ -558,6 +629,37 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             else
                 Debug.LogError("CreateNativeLayer failed");
 #endif
+        }
+
+        // The native plugin would hand this handler the live swapchain anyway, but only through a callback a frame or
+        // two later. Building on it now keeps the layer visible.
+        void BuildOnLiveSwapchain(CompositionLayerManager.LayerInfo layerInfo, OpenXRLayerSwapchain swapchain)
+        {
+            m_PendingSwapchainCreateInfos.Remove(layerInfo.Id);
+            m_NativeLayerSwapchainVersions[layerInfo.Id] = swapchain.Version;
+            var swapchainOutput = new SwapchainCreatedOutput
+            {
+                handle = swapchain.Handle,
+                secondStereoHandle = swapchain.SecondStereoHandle,
+            };
+            OnCreatedSwapchain(layerInfo, swapchainOutput);
+        }
+
+        void HandleCreatedSwapchain(CompositionLayerManager.LayerInfo layerInfo, SwapchainCreatedOutput swapchainOutput)
+        {
+            if (m_PendingSwapchainCreateInfos.Remove(layerInfo.Id, out var swapchainCreateInfo))
+            {
+                var swapchain = OpenXRLayerSwapchainRegistry.Record(
+                    layerInfo.Id,
+                    swapchainCreateInfo.nativeStruct,
+                    swapchainCreateInfo.isExternalSurface,
+                    swapchainCreateInfo.isStereo,
+                    swapchainOutput.handle,
+                    swapchainOutput.secondStereoHandle);
+                m_NativeLayerSwapchainVersions[layerInfo.Id] = swapchain.Version;
+            }
+
+            OnCreatedSwapchain(layerInfo, swapchainOutput);
         }
 
         /// <summary>
@@ -702,7 +804,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         {
             Instance?.actionsForMainThread.Enqueue(() =>
             {
-                Instance.OnCreatedSwapchain(
+                Instance.HandleCreatedSwapchain(
                     Instance.m_LayerInfos[layerId],
                     new SwapchainCreatedOutput { handle = swapchainHandle });
             });
@@ -713,7 +815,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         {
             Instance?.actionsForMainThread.Enqueue(() =>
             {
-                Instance.OnCreatedSwapchain(
+                Instance.HandleCreatedSwapchain(
                     Instance.m_LayerInfos[layerId],
                     new SwapchainCreatedOutput
                     {

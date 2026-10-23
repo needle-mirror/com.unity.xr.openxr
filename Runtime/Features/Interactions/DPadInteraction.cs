@@ -251,7 +251,7 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                         {
                             if (feature is DPadInteraction)
                                 thisFeatureEnabled = true;
-                            else if (!((OpenXRInteractionFeature)feature).IsAdditive && !(feature is EyeGazeInteraction))
+                            else if (!((OpenXRInteractionFeature)feature).IsAdditive && !(feature is EyeGazeInteraction || feature is HandInteractionProfile))
                                 otherNonAdditiveInteractionFeatureEnabled = true;
                         }
                     }

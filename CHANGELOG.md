@@ -9,6 +9,32 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 > When updating the Changelog, please ensure we follow the standards for ordering headers as outlined here: [US-0039](https://standards.ds.unity3d.com/Standards/US-0039/). Specifically: Under ## headers, ### \<type\> headers are listed in this order: Added, Changed, Deprecated, Removed, Fixed, Security
 -->
 
+## [1.18.1] - 2026-10-23
+
+### Fixed
+
+* Fixed the D-Pad Binding feature not reporting a Project Validation error when none of the enabled interaction profiles have a thumbstick or trackpad binding.
+* Fixed a `NullReferenceException` thrown when loading OpenXR settings or building a player while the OpenXR Package Settings asset contains a feature whose script is missing, which can happen after removing a package that provided an OpenXR feature.
+* Fixed OpenXR features that do not define `BuildTargetGroups` in their `OpenXRFeatureAttribute` disappearing from the OpenXR Project Settings window. Omitting `BuildTargetGroups` once again means that the feature supports every build target group.
+* Fixed a possible compiler error in Unity 6.6 when this package is used in combination with XR Plug-in Management 4.7.0 or newer.
+* Fixed Symmetric Projection being silently disabled on runtimes that do not support the `XR_FB_foveation` and `XR_FB_foveation_configuration` extensions. This dependency was removed in 1.13.0 but was reintroduced when Symmetric Projection was moved into an extension. `XR_FB_foveation`, `XR_FB_foveation_configuration` and `XR_FB_swapchain_update_state` are no longer enabled by default, and are only enabled when a feature such as Foveated Rendering requests them.
+* Fixed a build asset version error that would sometimes appear for the openxrpackagesettings.asset when upgrading the OpenXR package.
+* Fixed an issue where OpenXR Plug-in would save changes to all assets in your project on domain reloads, when it should have only saved changes to its OpenXR Settings asset.
+* Fixed builds for build target groups that OpenXR does not support, such as visionOS, failing with `No OpenXR loader library found` when the OpenXR loader is assigned to that build target group. The build now removes the OpenXR loader from that build target group in XR Plug-in Management and logs a warning. On iOS and visionOS, the OpenXR loader no longer initializes at runtime, so XR Plug-in Management continues to the next loader in the list.
+* Fixed prefab import errors reported when the Controller, Graphics or Tracking Origin samples are imported without the Starter Assets sample they depend on. The Starter Assets sample is now imported along with them. Requires Unity 6000.5.7f1 or newer.
+* Fixed composition layers to keep rendering, without blank frames, after `CompositionLayer.ChangeLayerDataType` switches between types that share a swapchain, such as quad and cylinder. Switching to a type that needs a different swapchain, such as quad to cube, logs a warning that the layer must be recreated to change to that type.
+* Fixed a desync that could happen between depth imageRect size and color imageRect size.
+* Fixed changes to `OpenXRSettings` rendering properties not being saved when made by Project Validation fixes or scripts.
+* Fixed a GPU memory leak on each headset sleep/wake cycle where the eye-buffer swapchain textures were not destroyed when the display stopped.
+* Fixed `OpenXRLayerProvider` instances staying subscribed to `Application.onBeforeRender` after being disposed, which kept each previous provider alive across application pause/resume and submitted duplicate composition layers every frame. ([UUM-158598](https://issuetracker.unity3d.com/product/unity/issues/guid/UUM-158598))
+* Fixed Projection Layer Rig render textures being released but never destroyed when the layer was removed or the application paused.
+* Fixed a swapchain being recreated and never destroyed after a per-eye (stereo) composition layer was removed or disabled.
+* Fixed `XR_META_performance_metrics` stats (includes GPU frame time) not being reported when another OpenXR feature, such as the Meta XR Core SDK's `MetaXRFeature`, also requested the extension.
+
+### Removed
+
+* Removed incorrect validation rules that used upscaling.
+
 ## [1.18.0] - 2026-08-04
 
 ### Added

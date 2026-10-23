@@ -298,6 +298,9 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         /// <remarks>This is called by the OpenXRLoader class when StopInternal() is invoked.</remarks>
         public void Dispose()
         {
+            Application.onBeforeRender -= HandleBeforeRender;
+            m_LastKnownActiveLayers.Clear();
+
             foreach (var handler in LayerHandlers.Values)
             {
                 if (handler is IDisposable)
@@ -307,6 +310,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             }
 
             LayerHandlers.Clear();
+            OpenXRLayerSwapchainRegistry.Clear();
             OpenXRLayerUtility.ClearCubemapConversionCache();
             isStarted = false;
             Stopped?.Invoke();

@@ -1749,10 +1749,10 @@ namespace UnityEngine.XR.OpenXR.Tests
 
             yield return new WaitForXrFrame(1);
 
-            // multiple exts case:  {{"XR_FB_foveation", "XR_FB_foveation_configuration", "XR_FB_swapchain_update_state"}, CreateSymmetricProjectionExtension, kBuiltinExtensionEnableType_EnableByDefault_NoOverride}
-            // XR_FB_foveation & XR_FB_foveation_configuration are available, so should be enabled by default.
-            Assert.IsTrue(OpenXRRuntime.IsExtensionEnabled("XR_FB_foveation"), "XR_FB_foveation EnableByDefault_NoOverride is available and should be enabled.");
-            Assert.IsTrue(OpenXRRuntime.IsExtensionEnabled("XR_FB_foveation_configuration"), "XR_FB_foveation_configuration EnableByDefault_NoOverride is available and should be enabled.");
+            // no exts case: {{}, CreateSymmetricProjectionExtension, kBuiltinExtensionEnableType_EnableByDefault_NoOverride}
+            // Symmetric Projection requires no extensions, so it must not cause the foveation extensions to be enabled.
+            Assert.IsFalse(OpenXRRuntime.IsExtensionEnabled("XR_FB_foveation"), "XR_FB_foveation is not requested by any enabled feature and should not be enabled.");
+            Assert.IsFalse(OpenXRRuntime.IsExtensionEnabled("XR_FB_foveation_configuration"), "XR_FB_foveation_configuration is not requested by any enabled feature and should not be enabled.");
 
             // {{"XR_ANDROID_enumerate_system_extension_properties"}, CreateAndroidEnumerateSystemExtensionPropertiesExtension, kBuiltinExtensionEnableType_EnableByDefault_NoOverride}
             // XR_ANDROID_enumerate_system_extension_properties is available, so should be enabled by default.

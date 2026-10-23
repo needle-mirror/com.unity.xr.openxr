@@ -5,11 +5,33 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Android;
 using UnityEngine.XR.OpenXR.Features;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace UnityEngine.XR.OpenXR
 {
     public partial class OpenXRSettings : ISerializationCallbackReceiver
     {
+        /// <summary>
+        /// Assigns a serialized field and marks this asset dirty in the Editor if the value changed.
+        /// </summary>
+        void SetSerializedField<T>(ref T field, T value)
+        {
+            if (EqualityComparer<T>.Default.Equals(field, value))
+                return;
+
+            field = value;
+            MarkDirty();
+        }
+
+        void MarkDirty()
+        {
+#if UNITY_EDITOR
+            EditorUtility.SetDirty(this);
+#endif
+        }
+
         /// <summary>
         /// Stereo rendering mode.
         /// </summary>
@@ -49,7 +71,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetRenderMode(value);
                 else
-                    m_renderMode = value;
+                    SetSerializedField(ref m_renderMode, value);
             }
         }
 
@@ -93,7 +115,7 @@ namespace UnityEngine.XR.OpenXR
             }
             set
             {
-                m_latencyOptimization = value;
+                SetSerializedField(ref m_latencyOptimization, value);
             }
         }
 
@@ -106,7 +128,7 @@ namespace UnityEngine.XR.OpenXR
         public bool autoColorSubmissionMode
         {
             get => m_autoColorSubmissionMode;
-            set => m_autoColorSubmissionMode = value;
+            set => SetSerializedField(ref m_autoColorSubmissionMode, value);
         }
 
         [SerializeField]
@@ -140,7 +162,10 @@ namespace UnityEngine.XR.OpenXR
                         value.Length
                     );
                 else
+                {
                     m_colorSubmissionModes.m_List = value;
+                    MarkDirty();
+                }
             }
         }
 
@@ -241,7 +266,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetDepthSubmissionMode(value);
                 else
-                    m_depthSubmissionMode = value;
+                    SetSerializedField(ref m_depthSubmissionMode, value);
             }
         }
 
@@ -269,7 +294,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetSpaceWarpMotionVectorTextureFormat(value);
                 else
-                    m_spacewarpMotionVectorTextureFormat = value;
+                    SetSerializedField(ref m_spacewarpMotionVectorTextureFormat, value);
             }
         }
 
@@ -287,7 +312,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetOptimizeBufferDiscards(value);
                 else
-                    m_optimizeBufferDiscards = value;
+                    SetSerializedField(ref m_optimizeBufferDiscards, value);
             }
         }
 
@@ -401,6 +426,8 @@ namespace UnityEngine.XR.OpenXR
         /// <summary>
         /// If enabled, when the application begins it will create a stereo symmetric view that has the eye buffer resolution change based on the IPD.
         /// Provides a performance benefit across all IPDs.
+        /// The value is read when the display subsystem starts, so changing it later only takes effect the next time that
+        /// subsystem starts. Once OpenXR is running the getter keeps returning the configured value rather than live runtime state.
         /// </summary>
         public bool symmetricProjection
         {
@@ -410,7 +437,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetSymmetricProjection(value);
                 else
-                    m_symmetricProjection = value;
+                    SetSerializedField(ref m_symmetricProjection, value);
             }
         }
 
@@ -439,7 +466,7 @@ namespace UnityEngine.XR.OpenXR
                     m_optimizeMultiviewRenderRegions = value;
 #pragma warning restore CS0618
 
-                    m_multiviewRenderRegionsOptimizationMode = newMode;
+                    SetSerializedField(ref m_multiviewRenderRegionsOptimizationMode, newMode);
                 }
             }
         }
@@ -456,7 +483,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetMultiviewRenderRegionsOptimizationMode(value);
                 else
-                    m_multiviewRenderRegionsOptimizationMode = value;
+                    SetSerializedField(ref m_multiviewRenderRegionsOptimizationMode, value);
             }
         }
 
@@ -482,7 +509,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetUsedFoveatedRenderingApi(value);
                 else
-                    m_foveatedRenderingApi = value;
+                    SetSerializedField(ref m_foveatedRenderingApi, value);
             }
         }
 #else
@@ -511,7 +538,7 @@ namespace UnityEngine.XR.OpenXR
                 if (OpenXRLoaderBase.Instance != null)
                     Internal_SetUseOpenXRPredictedTime(value);
                 else
-                    m_useOpenXRPredictedTime = value;
+                    SetSerializedField(ref m_useOpenXRPredictedTime, value);
             }
         }
 #endif
