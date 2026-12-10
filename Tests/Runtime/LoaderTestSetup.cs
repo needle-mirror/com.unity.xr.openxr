@@ -68,10 +68,22 @@ namespace UnityEngine.XR.TestTooling
                 testManager = xrGeneralSettings?.Manager;
             }
 
-#pragma warning disable CS0618
-            xrGeneralSettings?.Manager.loaders.Clear();
-            xrGeneralSettings?.Manager.loaders.Add(loader);
-#pragma warning restore CS0618
+            if (xrGeneralSettings?.Manager != null)
+            {
+                var managerObject = new SerializedObject(xrGeneralSettings.Manager);
+                var loadersProperty = managerObject.FindProperty("m_Loaders");
+                if (loadersProperty == null)
+                {
+                    Debug.LogError($"Failed to find the loader list on {nameof(XRManagerSettings)}. Unable to set loader {loader}.");
+                }
+                else
+                {
+                    loadersProperty.ClearArray();
+                    loadersProperty.InsertArrayElementAtIndex(0);
+                    loadersProperty.GetArrayElementAtIndex(0).objectReferenceValue = loader;
+                    managerObject.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
 
             // Setup Settings
             var settingsPath = Path.Combine(path, $"Test_{typeof(TSettings).Name}.asset");
@@ -97,9 +109,7 @@ namespace UnityEngine.XR.TestTooling
 
             if (loader != null)
             {
-#pragma warning disable CS0618
-                xrGeneralSettings.Manager.loaders.Remove(loader);
-#pragma warning restore CS0618
+                xrGeneralSettings.Manager.TryRemoveLoader(loader);
             }
 
             EditorBuildSettings.RemoveConfigObject(settingsKey);

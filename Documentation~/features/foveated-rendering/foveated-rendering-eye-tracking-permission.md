@@ -16,7 +16,7 @@ Before you begin, [configure gaze-based foveated rendering](xref:openxr-foveated
 Unity adds the eye tracking manifest entries for you when your project meets the following conditions:
 
 * You enable the **Foveated Rendering** feature and its **Use Eye Tracking** setting. Unity enables **Use Eye Tracking** by default.
-* You enable the **Meta Quest Support** feature and **Quest Pro** under its **Target Devices** section. Unity enables **Quest Pro** by default.
+* You enable the **Meta Quest Support** feature and at least one device with built-in eye tracking, **Quest Pro** or **Meta VR Glasses**, under its **Target Devices** section. Unity enables both by default.
 
 In the default configuration, you don't need to change the Android manifest yourself. For more information about the **Target Devices** section, refer to [Meta Quest Support](xref:openxr-meta-quest-support).
 

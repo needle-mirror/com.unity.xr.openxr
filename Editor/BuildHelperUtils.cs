@@ -63,7 +63,7 @@ namespace UnityEditor.XR.OpenXR
                     var allSettings = AssetDatabase.LoadAssetAtPath(path, typeof(XRGeneralSettingsPerBuildTarget)) as XRGeneralSettingsPerBuildTarget;
                     if (allSettings != null)
                     {
-#if XRM_4_7_0_OR_NEWER
+#if XRM_4_6_0_OR_NEWER || XR_FOUNDATION_AVAILABLE
                         EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, allSettings, true);
 #else
                         EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, allSettings, true);

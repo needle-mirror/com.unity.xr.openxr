@@ -76,27 +76,41 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             public ButtonControl squeezePressed { get; private set; }
 
             /// <summary>
-            /// A [ButtonControl](xref:UnityEngine.InputSystem.Controls.ButtonControl) that represents the Microsoft Hand Interaction devicePose OpenXR binding.
+            /// A <see cref="PoseControl"/> that represents the Microsoft Hand Interaction devicePose OpenXR binding.
             /// </summary>
             [Preserve, InputControl(offset = 0, alias = "device", usage = "Device")]
             public PoseControl devicePose { get; private set; }
 
             /// <summary>
-            /// A [ButtonControl](xref:UnityEngine.InputSystem.Controls.ButtonControl) that represents the Microsoft Hand Interaction pointer OpenXR binding.
+            /// A <see cref="PoseControl"/> that represents the Microsoft Hand Interaction pointer OpenXR binding.
             /// </summary>
             [Preserve, InputControl(offset = 0, usage = "Pointer")]
             public PoseControl pointer { get; private set; }
 
             /// <summary>
+            /// A <see cref="PoseControl"/> that represents the Microsoft Hand Interaction devicePose OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, alias = "deviceUnextrapolated", usage = "DeviceUnextrapolated")]
+            public PoseControl devicePoseUnextrapolated { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the Microsoft Hand Interaction pointer OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, usage = "PointerUnextrapolated")]
+            public PoseControl pointerUnextrapolated { get; private set; }
+
+            /// <summary>
             /// A [ButtonControl](xref:UnityEngine.InputSystem.Controls.ButtonControl) required for backwards compatibility with the XRSDK layouts. This represents the overall tracking state of the device. This value is equivalent to mapping devicePose/isTracked.
             /// </summary>
-            [Preserve, InputControl(offset = 132)]
+            [Preserve, InputControl(offset = 252)]
             new public ButtonControl isTracked { get; private set; }
 
             /// <summary>
             /// A [IntegerControl](xref:UnityEngine.InputSystem.Controls.IntegerControl) required for backwards compatibility with the XRSDK layouts. This represents the bit flag set to indicate what data is valid. This value is equivalent to mapping devicePose/trackingState.
             /// </summary>
-            [Preserve, InputControl(offset = 136)]
+            [Preserve, InputControl(offset = 256)]
             new public IntegerControl trackingState { get; private set; }
 
             /// <summary>
@@ -135,6 +149,8 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 squeezePressed = GetChildControl<ButtonControl>("squeezePressed");
                 devicePose = GetChildControl<PoseControl>("devicePose");
                 pointer = GetChildControl<PoseControl>("pointer");
+                devicePoseUnextrapolated = GetChildControl<PoseControl>("devicePoseUnextrapolated");
+                pointerUnextrapolated = GetChildControl<PoseControl>("pointerUnextrapolated");
 
                 isTracked = GetChildControl<ButtonControl>("isTracked");
                 trackingState = GetChildControl<IntegerControl>("trackingState");
@@ -335,12 +351,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Device Pose
+                    // Device Pose / Device Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "devicePose",
                         localizedName = "Device Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Device"
@@ -354,12 +371,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Pointer Pose
+                    // Pointer Pose / Pointer Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "pointer",
                         localizedName = "Pointer Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Pointer"

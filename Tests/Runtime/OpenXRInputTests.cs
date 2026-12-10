@@ -124,6 +124,7 @@ namespace UnityEngine.XR.OpenXR.Tests
             featureTypes.AddRange(s_InteractionFeatureLayouts.Select(i => i.featureType));
             featureTypes.Add(typeof(MockInteractionFeature));
             featureTypes.Add(typeof(ConformanceAutomationFeature));
+            featureTypes.Add(typeof(HandCommonPosesInteraction));
         }
 
         /// <summary>
@@ -956,6 +957,199 @@ namespace UnityEngine.XR.OpenXR.Tests
                     Assert.AreNotEqual(leftHandNames[controlName], rightHandNames[controlName],
                         $"For control '{controlName}', the input source names for left and right hand should be different.");
                 }
+            }
+        }
+
+        [UnityTest]
+        [Description("For each Oculus Touch hand, GetActionHandle and GetActionIsActive resolve XR Input usage " +
+                     "names (InputFeatureUsage) to the same OpenXR action as the matching Input System " +
+                     "control, including the unextrapolated pose controls and usages that share the action of their normal pose.")]
+        public IEnumerator TestGetActionHandleByUsageName([Values(XRNode.LeftHand, XRNode.RightHand)] XRNode node)
+        {
+            // Input System control names of the Oculus Touch controller paired with the XR Input usage names that
+            // should resolve to the same OpenXR action. The unextrapolated poses share the action of their normal pose.
+            (string controlName, string[] usageNames)[] oculusTouchUsageNames =
+            {
+                ("trigger", new[] { "Trigger" }),
+                ("grip", new[] { "Grip" }),
+                ("triggerPressed", new[] { "TriggerButton" }),
+                ("devicePose", new[] { "Device", "DeviceIsTracked", "DeviceTrackingState", "DevicePosition", "DeviceRotation", "DeviceVelocity", "DeviceAngularVelocity" }),
+                ("pointer", new[] { "Pointer", "PointerIsTracked", "PointerTrackingState", "PointerPosition", "PointerRotation", "PointerVelocity", "PointerAngularVelocity" }),
+                ("devicePoseUnextrapolated", new[] { "DeviceUnextrapolated", "DeviceUnextrapolatedIsTracked", "DeviceUnextrapolatedTrackingState", "DeviceUnextrapolatedPosition", "DeviceUnextrapolatedRotation", "DeviceUnextrapolatedVelocity", "DeviceUnextrapolatedAngularVelocity" }),
+                ("pointerUnextrapolated", new[] { "PointerUnextrapolated", "PointerUnextrapolatedIsTracked", "PointerUnextrapolatedTrackingState", "PointerUnextrapolatedPosition", "PointerUnextrapolatedRotation", "PointerUnextrapolatedVelocity", "PointerUnextrapolatedAngularVelocity" }),
+            };
+
+            EnableMockRuntime();
+            EnableFeature<OculusTouchControllerProfile>();
+
+            InitializeAndStart();
+            yield return new WaitForXrFrame(2);
+
+            var layoutName = nameof(OculusTouchControllerProfile.OculusTouchController);
+            var handUsage = node == XRNode.LeftHand ? "{LeftHand}" : "{RightHand}";
+
+            var xrDevice = InputDevices.GetDeviceAtXRNode(node);
+            Assert.That(xrDevice.isValid, Is.True, $"No XR Input device found at node '{node}'");
+
+            foreach (var (controlName, usageNames) in oculusTouchUsageNames)
+            {
+                var expectedHandle = GetControlActionHandle(controlName);
+                Assert.That(expectedHandle, Is.Not.EqualTo(0ul), $"No action handle found for control '{controlName}' on '{node}'");
+
+                foreach (var usageName in usageNames)
+                {
+                    Assert.That(OpenXRInput.GetActionHandle(xrDevice, usageName), Is.EqualTo(expectedHandle),
+                        $"Usage name '{usageName}' on '{node}' should resolve to the same action as control '{controlName}'");
+                }
+            }
+
+            // The unextrapolated poses share the OpenXR action (and its active state) of the pose they are named after
+            Assert.That(GetControlActionHandle("devicePoseUnextrapolated"),
+                Is.EqualTo(GetControlActionHandle("devicePose")));
+            Assert.That(GetControlActionHandle("pointerUnextrapolated"),
+                Is.EqualTo(GetControlActionHandle("pointer")));
+            Assert.That(OpenXRInput.GetActionIsActive(xrDevice, "DeviceUnextrapolatedPosition"),
+                Is.EqualTo(OpenXRInput.GetActionIsActive(xrDevice, "DevicePosition")));
+            Assert.That(OpenXRInput.GetActionIsActive(xrDevice, "PointerUnextrapolatedRotation"),
+                Is.EqualTo(OpenXRInput.GetActionIsActive(xrDevice, "PointerRotation")));
+
+            // InputFeatureUsage overloads
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)CommonUsages.devicePosition), Is.EqualTo(GetControlActionHandle("devicePose")));
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)CommonUsages.deviceRotation), Is.EqualTo(GetControlActionHandle("devicePose")));
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)CommonUsages.deviceVelocity), Is.EqualTo(GetControlActionHandle("devicePose")));
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)CommonUsages.deviceAngularVelocity), Is.EqualTo(GetControlActionHandle("devicePose")));
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)CommonUsages.trigger), Is.EqualTo(GetControlActionHandle("trigger")));
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)CommonUsages.grip), Is.EqualTo(GetControlActionHandle("grip")));
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)CommonUsages.triggerButton), Is.EqualTo(GetControlActionHandle("triggerPressed")));
+            Assert.That(OpenXRInput.GetActionIsActive(xrDevice, (InputFeatureUsage)CommonUsages.devicePosition),
+                Is.EqualTo(OpenXRInput.GetActionIsActive(xrDevice, "DevicePosition")));
+
+            // Unextrapolated only applies to pose actions that opted in, stripping the Unextrapolated suffix
+            // should not resolve to non-Pose actions.
+            foreach (var usageName in new[] { "TriggerUnextrapolated", "GripUnextrapolated", "Unextrapolated" })
+            {
+                Assert.That(OpenXRInput.GetActionHandle(xrDevice, usageName), Is.EqualTo(0ul),
+                    $"Usage name '{usageName}' on '{node}' should not resolve to an action");
+                Assert.That(OpenXRInput.GetActionIsActive(xrDevice, usageName), Is.False,
+                    $"Usage name '{usageName}' on '{node}' should not report an active action");
+            }
+
+            ulong GetControlActionHandle(string controlName)
+            {
+                var action = new InputAction(null, InputActionType.Value, $"<{layoutName}>{handUsage}/{controlName}");
+                return OpenXRInput.GetActionHandle(action);
+            }
+        }
+
+        [UnityTest]
+        [Description("With eye gaze interaction enabled, GetActionHandle and GetActionIsActive resolve the usage names of the " +
+                     "Eye Gaze pose sub features (whose roots are the 'Device' and 'gaze' usages of the 'pose' action rather " +
+                     "than its name), including the unextrapolated pose, to the action of the pose control.")]
+        public IEnumerator EyeGazeGetActionHandleByUsageName()
+        {
+            MockRuntime.SetFunctionCallback(
+                "xrCreateInstance",
+                null,
+                (_, _) => MockRuntime.AndroidEnumerateSystemExtensionProperties_SetSystemExtensionEnabled("XR_EXT_eye_gaze_interaction", true));
+
+            EnableFeature<EyeGazeInteraction>();
+            var feature = OpenXRSettings.Instance.GetFeature<EyeGazeInteraction>();
+            Assert.That(feature, Is.Not.Null);
+            feature.enabled = true;
+
+            InitializeAndStart();
+            yield return new WaitForXrFrame(2);
+
+            var devices = new List<UnityEngine.XR.InputDevice>();
+            InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.EyeTracking, devices);
+            Assert.That(devices.Count, Is.GreaterThan(0), "No XR Input eye tracking device found");
+            var xrDevice = devices[0];
+
+            var expectedHandle = OpenXRInput.GetActionHandle(new InputAction(null, InputActionType.Value, "<XRInputV1::EyeTrackingOpenXR>/pose"));
+            Assert.That(expectedHandle, Is.Not.EqualTo(0ul), "No action handle found for the Eye Gaze pose control");
+            Assert.That(OpenXRInput.GetActionHandle(new InputAction(null, InputActionType.Value, "<XRInputV1::EyeTrackingOpenXR>/poseUnextrapolated")),
+                Is.EqualTo(expectedHandle));
+
+            string[] subFeatures = { "", "IsTracked", "TrackingState", "Position", "Rotation", "Velocity", "AngularVelocity" };
+            foreach (var root in new[] { "Device", "gaze", "DeviceUnextrapolated", "gazeUnextrapolated" })
+            {
+                foreach (var subFeature in subFeatures)
+                {
+                    var usageName = root + subFeature;
+                    Assert.That(OpenXRInput.GetActionHandle(xrDevice, usageName), Is.EqualTo(expectedHandle),
+                        $"Usage name '{usageName}' should resolve to the action of the Eye Gaze pose control");
+                    Assert.That(OpenXRInput.GetActionIsActive(xrDevice, usageName), Is.EqualTo(OpenXRInput.GetActionIsActive(xrDevice, "gaze")),
+                        $"Usage name '{usageName}' should report the active state of the Eye Gaze pose action");
+                }
+            }
+
+            // InputFeatureUsage overloads
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)EyeTrackingUsages.gazePosition), Is.EqualTo(expectedHandle));
+            Assert.That(OpenXRInput.GetActionHandle(xrDevice, (InputFeatureUsage)EyeTrackingUsages.gazeRotation), Is.EqualTo(expectedHandle));
+        }
+
+        [UnityTest]
+        [Description("With Hand Common Poses enabled alongside Oculus Touch, the unextrapolated poses keep their features " +
+                     "even though Hand Common Poses shares the grip and aim pose actions, the unextrapolated poses and " +
+                     "device tracking features directly follow the features of the actions the profile declares, and the " +
+                     "poke and pinch poses that Hand Common Poses appends come last.")]
+        public IEnumerator UnextrapolatedPosesWithAdditiveFeatures([Values(XRNode.LeftHand, XRNode.RightHand)] XRNode node)
+        {
+            MockRuntime.SetFunctionCallback(
+                "xrCreateInstance",
+                null,
+                (_, _) => MockRuntime.AndroidEnumerateSystemExtensionProperties_SetSystemExtensionEnabled(HandCommonPosesInteraction.extensionString, true));
+
+            EnableFeature<OculusTouchControllerProfile>();
+            EnableFeature<HandCommonPosesInteraction>();
+
+            InitializeAndStart();
+            yield return new WaitForXrFrame(2);
+
+            var xrDevice = InputDevices.GetDeviceAtXRNode(node);
+            Assert.That(xrDevice.isValid, Is.True, $"No XR Input device found at node '{node}'");
+
+            // Each feature that has a usage is listed in the order of the device definition, named by its first usage
+            var featureUsages = new List<InputFeatureUsage>();
+            Assert.That(xrDevice.TryGetFeatureUsages(featureUsages), Is.True, $"No features found for the device at node '{node}'");
+            var usageNames = featureUsages.Select(usage => usage.name).ToList();
+
+            // Last feature of the actions declared by the profile, followed by the unextrapolated poses, then the tracking features
+            Assert.That(IndexOfUsage("DeviceUnextrapolatedIsTracked"), Is.EqualTo(IndexOfUsage("PointerAngularVelocity") + 1));
+            Assert.That(IndexOfUsage("PointerUnextrapolatedIsTracked"), Is.EqualTo(IndexOfUsage("DeviceUnextrapolatedAngularVelocity") + 1));
+            Assert.That(IndexOfUsage("IsTracked"), Is.EqualTo(IndexOfUsage("PointerUnextrapolatedAngularVelocity") + 1));
+            Assert.That(IndexOfUsage("TrackingState"), Is.EqualTo(IndexOfUsage("IsTracked") + 1));
+
+            // The poke and pinch poses that Hand Common Poses appends come after every feature the device layout of the profile describes
+            var trackingStateIndex = IndexOfUsage("TrackingState");
+            foreach (var appendedUsageName in new[] { "PokeIsTracked", "PinchIsTracked" })
+            {
+                Assert.That(IndexOfUsage(appendedUsageName), Is.GreaterThan(trackingStateIndex),
+                    $"Feature '{appendedUsageName}' of an appended additive action should come after the device tracking features on '{node}'");
+            }
+
+            // The unextrapolated poses still resolve to the action of their pose, which Hand Common Poses marked as additive
+            var layoutName = nameof(OculusTouchControllerProfile.OculusTouchController);
+            var handUsage = node == XRNode.LeftHand ? "{LeftHand}" : "{RightHand}";
+            foreach (var (poseName, unextrapolatedPoseName) in new[] { ("devicePose", "devicePoseUnextrapolated"), ("pointer", "pointerUnextrapolated") })
+            {
+                var poseHandle = GetControlActionHandle(poseName);
+                Assert.That(poseHandle, Is.Not.EqualTo(0ul), $"No action handle found for control '{poseName}' on '{node}'");
+                Assert.That(GetControlActionHandle(unextrapolatedPoseName), Is.EqualTo(poseHandle),
+                    $"Control '{unextrapolatedPoseName}' on '{node}' should resolve to the action of control '{poseName}'");
+            }
+
+            int IndexOfUsage(string usageName)
+            {
+                var index = usageNames.IndexOf(usageName);
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"Feature with usage '{usageName}' is missing on '{node}'. Features: {string.Join(", ", usageNames)}");
+                return index;
+            }
+
+            ulong GetControlActionHandle(string controlName)
+            {
+                var action = new InputAction(null, InputActionType.Value, $"<{layoutName}>{handUsage}/{controlName}");
+                return OpenXRInput.GetActionHandle(action);
             }
         }
     }

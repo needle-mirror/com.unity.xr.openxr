@@ -14,7 +14,6 @@ Temporal Pixel Synthesis (TPS) is an image-quality feature for Meta Quest device
 
 To use TPS, your project must meet the following requirements:
 
-* Unity 6 or newer
 * Unity OpenXR plugin (`com.unity.xr.openxr`) with a runtime that supports the `XR_META_temporal_pixel_synthesis` extension.
 * Universal Render Pipeline (URP)
 * Android build target (Meta Quest)

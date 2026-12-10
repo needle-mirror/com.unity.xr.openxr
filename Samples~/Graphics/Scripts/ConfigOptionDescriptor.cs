@@ -1,6 +1,6 @@
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace UnityEngine.XR.OpenXR.Samples.GraphicsSample
 {

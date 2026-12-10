@@ -11,6 +11,8 @@ At present, this device does not appear in the Unity Input System drop-down menu
 |--------|------------|
 |Position|`<EyeGaze>/pose/position`|
 |Rotation|`<EyeGaze>/pose/rotation`|
+|Unextrapolated position|`<EyeGaze>/poseUnextrapolated/position`|
+|Unextrapolated rotation|`<EyeGaze>/poseUnextrapolated/rotation`|
 
 For more information about the Eye Gaze extension, refer to the [OpenXR Specification](https://www.khronos.org/registry/OpenXR/specs/1.0/html/xrspec.html#XR_EXT_eye_gaze_interaction).
 
@@ -21,3 +23,6 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 | OpenXR Path | Unity Control Name | Type |
 |----|----|----|
 | `/input/gaze_ext/pose` | pose | Pose |
+| `/input/gaze_ext/pose` | poseUnextrapolated | Pose |
+
+[!include[](snippets/unextrapolated-poses.md)]

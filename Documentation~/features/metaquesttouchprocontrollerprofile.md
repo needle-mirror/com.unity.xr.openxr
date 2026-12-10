@@ -31,7 +31,9 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 |`/input/thumbstick/touch`| thumbstickTouched | Boolean |
 |`/input/thumbrest/touch`| thumbrestTouched | Boolean |
 |`/input/grip/pose` | devicePose | Pose |
-|`/input/aim/pose` | pointerPose | Pose |
+|`/input/grip/pose` | devicePoseUnextrapolated | Pose |
+|`/input/aim/pose` | pointer | Pose |
+|`/input/aim/pose` | pointerUnextrapolated | Pose |
 |`/input/stylus_fb/force` | stylusForce | Float |
 |`/input/trigger/curl_fb` | triggerCurl | Float |
 |`/input/trigger/slide_fb` | triggerSlide | Float |
@@ -46,6 +48,8 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 | Unity Layout Only  | deviceRotation | Quaternion |
 
 [!include[](snippets/unity-layout.md)]
+
+[!include[](snippets/unextrapolated-poses.md)]
 
 ## Additional resources
 

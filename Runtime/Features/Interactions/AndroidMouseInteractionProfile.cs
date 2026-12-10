@@ -40,7 +40,8 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
         [StructLayout(LayoutKind.Sequential, Size = k_SizeInBytes)]
         struct AndroidMouseInteractionState : IInputStateTypeInfo
         {
-            const int k_SizeInBytes = 60 + sizeof(bool) * 3 + sizeof(float) * 2;
+            const int k_PoseSizeInBytes = 60;
+            const int k_SizeInBytes = k_PoseSizeInBytes + sizeof(bool) * 3 + sizeof(float) * 2 + k_PoseSizeInBytes;
 
             [InputControl(layout = "Pose", usage = "Aim")]
             public PoseState aim;
@@ -52,6 +53,8 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             public bool tertiaryClick;
             [InputControl(layout = "Vector2", usage = "Scroll")]
             public Vector2 scroll;
+            [InputControl(layout = "Pose", usage = "AimUnextrapolated")]
+            public PoseState aimUnextrapolated;
 
             public FourCC format => new FourCC('A', 'M', 'I', 'S');
         }
@@ -103,6 +106,12 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             /// </summary>
             public Vector2Control scroll { get; private set; }
 
+            /// <summary>
+            /// A 3D pointer ray pose for interaction, located at the time input was sampled rather than the predicted display time.
+            /// See <see cref="aim"/>.
+            /// </summary>
+            public PoseControl aimUnextrapolated { get; private set; }
+
             /// <inheritdoc/>
             protected override void FinishSetup()
             {
@@ -112,6 +121,7 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 secondaryClick = GetChildControl<ButtonControl>("secondaryClick");
                 tertiaryClick = GetChildControl<ButtonControl>("tertiaryClick");
                 scroll = GetChildControl<Vector2Control>("scroll");
+                aimUnextrapolated = GetChildControl<PoseControl>("aimUnextrapolated");
             }
         }
 
@@ -227,6 +237,7 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                         name = "aim",
                         localizedName = "Aim Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         bindings = new List<ActionBinding>
                         {
                             new()

@@ -15,7 +15,6 @@ Your project must meet the following requirements to use foveated rendering with
 
 | **Requirement** | **Details** |
 | :-------------- | :---------- |
-| Unity version | Unity 6 or later. |
 | OpenXR provider plug-in | `com.unity.xr.openxr` 1.11.0 or later. |
 
 ## SRP foveation API requirements
@@ -35,12 +34,12 @@ Your project must meet the following requirements to use the Legacy API:
 | **Requirement** | **Details** |
 | :-------------- | :---------- |
 | Package | Meta XR Core SDK 68.0 or later. |
-| Render pipeline | The Built-In Render Pipeline or URP. |
+| Render pipeline | URP. |
 | Devices | The Meta Quest family of devices only. |
 | Not supported | Foveated rendering when you use intermediate render targets. |
 
 > [!IMPORTANT]
-> In Unity 6.5 and later, the Built-In Render Pipeline is deprecated, and becomes obsolete in a future release. For more information, refer to [Migrating from the Built-In Render Pipeline to URP](xref:um-upgrading-from-birp) and [Render pipeline feature comparison](xref:um-render-pipelines-feature-comparison).
+> In Unity 7.0 and newer, the Built-In Render Pipeline isn't supported. For more information, refer to [Migrating from the Built-In Render Pipeline to URP](xref:um-upgrading-from-birp) and [Render pipeline feature comparison](xref:um-render-pipelines-feature-comparison).
 
 ## Dynamic foveation requirements
 

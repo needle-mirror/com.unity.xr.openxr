@@ -68,6 +68,11 @@ namespace UnityEditor.XR.OpenXR
             [NoAutoStaticsCleanup]
 #endif
             public static readonly GUIContent k_latencyOptimization = new GUIContent("Latency Optimization", "Choose how the OpenXR plug-in minimizes latency for input polling or rendering.");
+
+#if LIFECYCLE_APIS_AVAILABLE
+            [NoAutoStaticsCleanup]
+#endif
+            public static readonly GUIContent k_unextrapolatedPoseMode = new GUIContent("Unextrapolated Pose Mode", "Choose the input updates during which the unextrapolated poses of pose actions are sampled.");
         }
 
         private void Awake()
@@ -135,7 +140,6 @@ namespace UnityEditor.XR.OpenXR
             EditorGUIUtility.labelWidth = 210;
 
             int newRenderMode;
-            GUILayout.BeginHorizontal();
             if (buildTargetGroup == BuildTargetGroup.Android)
             {
                 newRenderMode = EditorGUILayout.Popup(
@@ -158,9 +162,6 @@ namespace UnityEditor.XR.OpenXR
                 openXrSettings.renderMode = (OpenXRSettings.RenderMode)newRenderMode;
             }
 
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-
             var newAutoColorSubmissionMode = EditorGUILayout.Toggle(
                 new GUIContent("Auto Color Submission Mode", "Automatically select the default color submission mode."),
                 openXrSettings.autoColorSubmissionMode
@@ -170,9 +171,6 @@ namespace UnityEditor.XR.OpenXR
                 openXrSettings.autoColorSubmissionMode = newAutoColorSubmissionMode;
             }
 
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-
             if (!openXrSettings.autoColorSubmissionMode)
             {
                 EditorGUI.PropertyField(
@@ -181,16 +179,15 @@ namespace UnityEditor.XR.OpenXR
                 );
             }
 
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-
             EditorGUILayout.PropertyField(
                 serializedOpenXrSettings.FindProperty("m_latencyOptimization"),
                 Content.k_latencyOptimization
             );
 
-            GUILayout.EndHorizontal();
+            EditorGUILayout.PropertyField(
+                serializedOpenXrSettings.FindProperty("m_unextrapolatedPoseMode"),
+                Content.k_unextrapolatedPoseMode
+            );
 
             DrawPropertiesExcluding(
                 serializedOpenXrSettings,
@@ -199,6 +196,7 @@ namespace UnityEditor.XR.OpenXR
                 "m_renderMode",
                 "m_autoColorSubmissionMode",
                 "m_latencyOptimization",
+                "m_unextrapolatedPoseMode",
                 "m_colorSubmissionModes",
                 "m_symmetricProjection",
                 "m_optimizeBufferDiscards",

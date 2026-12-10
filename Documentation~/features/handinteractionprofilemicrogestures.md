@@ -9,7 +9,7 @@ Unity OpenXR provides support for the `XR_META_hand_tracking_microgestures` exte
 
 Enable this OpenXR feature to expose the `<HandInteractionMicrogestures>` device layout within the [Unity Input System](https://docs.unity3d.com/Packages/com.unity.inputsystem@latest). Unity creates one device for each hand, and each device has one usage, `LeftHand` or `RightHand`, so you can bind to each hand separately. For example, bind to `<HandInteractionMicrogestures>{LeftHand}/tapThumb` for the left hand.
 
-This feature is additive. It binds to the microgesture inputs that the extension adds to the Hand Interaction Profile, so it requires that profile. Unity exposes the microgesture controls on a separate `HandInteractionMicrogestures` device for each hand, not on the Hand Interaction device. For more information about additive features, refer to [Create an Interaction Feature](xref:openxr-interaction-feature).
+This feature is additive. It binds to the microgesture inputs that the extension adds to the Hand Interaction Profile, so it requires that profile. Unity exposes the microgesture controls on a separate `HandInteractionMicrogestures` device for each hand, not on the Hand Interaction device. Unity connects a hand's microgestures device only while the Hand Interaction Profile is that hand's current interaction profile. For more information about additive features, refer to [Create an Interaction Feature](xref:openxr-interaction-feature).
 
 For more information about the microgestures extension, refer to the [OpenXR Specification](https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html#XR_META_hand_tracking_microgestures).
 

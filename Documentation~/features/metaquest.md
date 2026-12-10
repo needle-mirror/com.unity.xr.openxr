@@ -81,7 +81,7 @@ Use the following settings to configure your project manifest:
 
 ### Target Devices
 
-Select the Quest devices your project targets.
+Select the Meta devices your project targets: **Quest**, **Quest 2**, **Quest Pro**, **Quest 3**, **Quest 3S**, and **Meta VR Glasses**. Unity enables all of them by default, and lists each device you select in the `com.oculus.supportedDevices` entry of the [Android App Manifest](xref:um-android-manifest).
 
 ### Experimental
 

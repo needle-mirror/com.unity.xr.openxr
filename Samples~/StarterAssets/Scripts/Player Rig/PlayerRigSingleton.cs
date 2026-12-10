@@ -1,14 +1,19 @@
 using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace UnityEngine.XR.OpenXR.Samples
 {
     public class PlayerRigSingleton : MonoBehaviour
     {
+#if UNITY_6000_5_OR_NEWER
         [NoAutoStaticsCleanup]
+#endif
         public static PlayerRigSingleton instance;
+
         public Camera playerCamera;
 
         [Tooltip("Input action assets to affect when inputs are enabled or disabled.")]

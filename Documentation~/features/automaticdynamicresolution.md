@@ -14,8 +14,6 @@ This page outlines the automatic viewport dynamic resolution feature and how to 
 
 To use automatic viewport dynamic resolution, your project must meet the following requirements:
 
-* Unity 6.3 or newer
-* OpenXR 1.16.0 or newer
 * Universal Render Pipeline (URP) 17.0.3 or newer
 * Vulkan graphics API
 * An OpenXR provider plug-in ([Unity OpenXR Meta](https://docs.unity3d.com/Packages/com.unity.xr.meta-openxr@latest) or [Unity OpenXR Android XR](https://docs.unity3d.com/Packages/com.unity.xr.androidxr-openxr@latest))

@@ -7,10 +7,7 @@ Subsampled layout is an optimization technique that can improve [Foveated render
 
 ## Prerequisites
 
-To enable subsampled layout, your project must meet the following requirements:
-
-* Unity 6.0 or newer.
-* Use the Vulkan API. This feature isn't available on other graphics APIs. To understand how to choose your graphics API, refer to [Configure graphics APIs](https://docs.unity3d.com/Manual/configure-graphicsAPIs.html).
+To enable subsampled layout, your project must use the Vulkan API. This feature isn't available on other graphics APIs. To understand how to choose your graphics API, refer to [Configure graphics APIs](https://docs.unity3d.com/Manual/configure-graphicsAPIs.html).
 
 ### Feature compatibility
 

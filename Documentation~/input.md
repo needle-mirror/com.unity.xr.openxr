@@ -145,7 +145,7 @@ Unity expresses Pose data as individual elements (for example, position, rotatio
 | Pose (OpenXR) | Pose (Input System) |
 |----|----|
 |`/input/grip/pose`| devicePose |
-|`/input/aim/pose` | pointerPose |
+|`/input/aim/pose` | pointer |
 
 For backwards compatibility, you can access individual controls when using OpenXR. The following table OpenXR and Unity Input system pose data:
 
@@ -155,6 +155,36 @@ For backwards compatibility, you can access individual controls when using OpenX
 |`/input/grip/pose`| orientation | deviceRotation | Quaternion|
 |`/input/aim/pose`| position | pointerPosition | Vector3|
 |`/input/aim/pose`| orientation | pointerRotation | Quaternion|
+
+<a id="unextrapolated-poses"></a>
+#### Unextrapolated poses
+
+Unity locates poses at the predicted display time of the frame, so the runtime extrapolates the pose to where the device is expected to be when the frame is displayed. Some interaction profiles also provide an unextrapolated pose control for a pose, which Unity locates at the time input was sampled instead. Unextrapolated poses are useful when you need the pose the device actually had, rather than a prediction, such as for physics interactions.
+
+An unextrapolated pose control uses the name of its pose with an `Unextrapolated` suffix. For example, the [Oculus Touch Controller Profile](xref:openxr-oculus-touch-controller-profile) provides the following unextrapolated poses:
+
+| Pose (Input System) | Unextrapolated pose (Input System) |
+|----|----|
+| devicePose | devicePoseUnextrapolated |
+| pointer | pointerUnextrapolated |
+
+Unity doesn't sample unextrapolated poses by default to minimize the performance cost from sampling the pose at a second time. To use them, set the **Unextrapolated Pose Mode** to the input updates during which you read them. Refer to [Set the unextrapolated pose mode](xref:openxr-project-config#unextrapolated-pose-mode) for more information.
+
+To get the time at which Unity last sampled the unextrapolated poses, call [`OpenXRInput.TryGetUnextrapolatedSampleTime`](xref:UnityEngine.XR.OpenXR.Input.OpenXRInput.TryGetUnextrapolatedSampleTime*). This method returns the sample time as an OpenXR `XrTime` value, and returns `false` if Unity hasn't sampled an unextrapolated pose yet.
+
+<a id="unextrapolated-poses-requirements"></a>
+##### Runtime requirements
+
+To sample unextrapolated poses, Unity converts the current platform time to an OpenXR `XrTime`, which requires the OpenXR runtime to support one of the following extensions:
+
+| Platform | Required extension |
+|----|----|
+| Windows | [XR_KHR_win32_convert_performance_counter_time](https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html#XR_KHR_win32_convert_performance_counter_time) |
+| Non-Windows platforms | [XR_KHR_convert_timespec_time](https://registry.khronos.org/OpenXR/specs/1.1/html/xrspec.html#XR_KHR_convert_timespec_time) |
+
+Unity enables the required extension automatically when the runtime supports it, so you don't need to enable an OpenXR feature.
+
+If the runtime doesn't support the required extension, Unity doesn't sample unextrapolated poses even when the **Unextrapolated Pose Mode** is configured to. In this case, the unextrapolated pose controls report an untracked pose and `OpenXRInput.TryGetUnextrapolatedSampleTime` returns `false`.
 
 ### HMD bindings
 

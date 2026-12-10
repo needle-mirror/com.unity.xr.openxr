@@ -30,6 +30,7 @@ namespace UnityEngine.XR.OpenXR.Tests
         const string k_DPadDeviceName = "DPad Interaction OpenXR";
         const string k_PalmPoseDeviceName = "Palm Pose Interaction OpenXR";
         const string k_HandCommonPosesDeviceName = "Hand Interaction Poses OpenXR";
+        const string k_MicrogesturesDeviceName = "Hand Interaction Microgestures OpenXR";
 
         [StructLayout(LayoutKind.Sequential)]
         unsafe struct MockXrInteractionProfileState
@@ -51,7 +52,8 @@ namespace UnityEngine.XR.OpenXR.Tests
             "XR_EXT_hand_interaction",
             "XR_KHR_binding_modification",
             "XR_EXT_dpad_binding",
-            "XR_EXT_palm_pose"
+            "XR_EXT_palm_pose",
+            HandInteractionProfileMicrogestures.extensionString
         };
 
 #if LIFECYCLE_APIS_AVAILABLE
@@ -98,6 +100,7 @@ namespace UnityEngine.XR.OpenXR.Tests
             m_Environment.AddSupportedExtension("XR_KHR_binding_modification", 1);
             m_Environment.AddSupportedExtension("XR_EXT_dpad_binding", 1);
             m_Environment.AddSupportedExtension("XR_EXT_palm_pose", 3);
+            m_Environment.AddSupportedExtension(HandInteractionProfileMicrogestures.extensionString, 1);
         }
 
         // NUnit runs a derived one-time teardown before the base one. The base restores the project's enabled features
@@ -125,6 +128,7 @@ namespace UnityEngine.XR.OpenXR.Tests
             m_Environment.Settings.EnableFeature<DPadInteraction>(false);
             m_Environment.Settings.EnableFeature<PalmPoseInteraction>(false);
             m_Environment.Settings.EnableFeature<HandCommonPosesInteraction>(false);
+            m_Environment.Settings.EnableFeature<HandInteractionProfileMicrogestures>(false);
 
             s_CurrentInteractionProfile = 0;
             s_LeftHandPath = 0;
@@ -139,6 +143,16 @@ namespace UnityEngine.XR.OpenXR.Tests
             Assert.That(m_Environment.Settings.EnableFeature<SingleHostAdditiveTestFeature>(true), Is.True);
 
             yield return RunProfileSwitchSteps(SingleHostAdditiveTestFeature.localizedDeviceName, new[] { 2, 0, 2 });
+        }
+
+        [UnityTest]
+        [Description("Microgestures declare the hand interaction profile as their only parent, so their companions " +
+                     "connect under hand interaction and disconnect under Touch.")]
+        public IEnumerator Microgestures_ConnectOnlyUnderHandInteractionProfile()
+        {
+            Assert.That(m_Environment.Settings.EnableFeature<HandInteractionProfileMicrogestures>(true), Is.True);
+
+            yield return RunProfileSwitchSteps(k_MicrogesturesDeviceName, new[] { 2, 0, 2 });
         }
 
         [UnityTest]

@@ -268,6 +268,7 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 desiredInteractionProfile = profile,
                 manufacturer = "",
                 serialNumber = "",
+                parentInteractionProfiles = new List<string> { HandInteractionProfile.profile },
                 deviceInfos = new List<DeviceConfig>()
                 {
                     new DeviceConfig()

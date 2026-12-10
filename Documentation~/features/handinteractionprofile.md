@@ -15,9 +15,13 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 | OpenXR Path | Unity Control Name | Type |
 |----|----|----|
 |`/input/grip/pose` | devicePose | Pose |
-|`/input/aim/pose` | pointerPose | Pose |
+|`/input/grip/pose` | devicePoseUnextrapolated | Pose |
+|`/input/aim/pose` | pointer | Pose |
+|`/input/aim/pose` | pointerUnextrapolated | Pose |
 |`/input/pinch_ext/pose` | pinchPose | Pose |
+|`/input/pinch_ext/pose` | pinchPoseUnextrapolated | Pose |
 |`/input/poke_ext/pose` | pokePose | Pose |
+|`/input/poke_ext/pose` | pokePoseUnextrapolated | Pose |
 |`/input/pinch_ext/ready_ext` | pinchReady | Boolean|
 |`/input/pinch_ext/value`| pinchValue | Float |
 |`/input/pinch_ext/value`| pinchTouched | Boolean |
@@ -33,3 +37,5 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 | Unity Layout Only  | deviceRotation | Quaternion |
 
 [!include[](snippets/unity-layout.md)]
+
+[!include[](snippets/unextrapolated-poses.md)]

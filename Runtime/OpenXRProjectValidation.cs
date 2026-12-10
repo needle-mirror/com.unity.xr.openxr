@@ -546,9 +546,6 @@ namespace UnityEditor.XR.OpenXR
         static bool SoftShadowValidationPredicate()
         {
             RenderPipelineAsset currentRenderPipelineAsset = GraphicsSettings.currentRenderPipeline;
-            // If current render pipeline is Built-In Render Pipeline
-            if (currentRenderPipelineAsset == null)
-                return QualitySettings.shadows != UnityEngine.ShadowQuality.All;
 #if UNITY_RENDER_PIPELINES_UNIVERSAL
             UniversalRenderPipelineAsset urpAsset = currentRenderPipelineAsset as UniversalRenderPipelineAsset;
             if (urpAsset != null)
@@ -560,12 +557,6 @@ namespace UnityEditor.XR.OpenXR
         static void SoftShadowFixItButtonPress()
         {
             RenderPipelineAsset currentRenderPipelineAsset = GraphicsSettings.currentRenderPipeline;
-            // If current render pipeline is Built-In Render Pipeline
-            if (currentRenderPipelineAsset == null)
-            {
-                QualitySettings.shadows = UnityEngine.ShadowQuality.HardOnly;
-                return;
-            }
 #if UNITY_RENDER_PIPELINES_UNIVERSAL
             UniversalRenderPipelineAsset urpAsset = currentRenderPipelineAsset as UniversalRenderPipelineAsset;
             if (urpAsset != null)

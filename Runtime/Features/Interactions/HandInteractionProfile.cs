@@ -111,6 +111,35 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             /// </summary>
             [Preserve, InputControl(usage = "GraspReady")]
             public ButtonControl graspReady { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="HandInteractionProfile.grip"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, aliases = new[] { "deviceUnextrapolated", "gripPoseUnextrapolated" }, usage = "DeviceUnextrapolated")]
+            public PoseControl devicePoseUnextrapolated { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="HandInteractionProfile.aim"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, alias = "aimPoseUnextrapolated", usage = "PointerUnextrapolated")]
+            public PoseControl pointerUnextrapolated { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="HandInteractionProfile.poke"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, usage = "PokeUnextrapolated")]
+            public PoseControl pokePoseUnextrapolated { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="HandInteractionProfile.pinch"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, usage = "PinchUnextrapolated")]
+            public PoseControl pinchPoseUnextrapolated { get; private set; }
+
             /// <summary>
             /// A [ButtonControl](xref:UnityEngine.InputSystem.Controls.ButtonControl) required for backwards compatibility with the XRSDK layouts. This represents the overall tracking state of the device. This value is equivalent to mapping gripPose/isTracked.
             /// </summary>
@@ -181,6 +210,10 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 graspValue = GetChildControl<AxisControl>("graspValue");
                 graspFirm = GetChildControl<ButtonControl>("graspFirm");
                 graspReady = GetChildControl<ButtonControl>("graspReady");
+                devicePoseUnextrapolated = GetChildControl<PoseControl>("devicePoseUnextrapolated");
+                pointerUnextrapolated = GetChildControl<PoseControl>("pointerUnextrapolated");
+                pokePoseUnextrapolated = GetChildControl<PoseControl>("pokePoseUnextrapolated");
+                pinchPoseUnextrapolated = GetChildControl<PoseControl>("pinchPoseUnextrapolated");
                 isTracked = GetChildControl<ButtonControl>("isTracked");
                 trackingState = GetChildControl<IntegerControl>("trackingState");
                 devicePosition = GetChildControl<Vector3Control>("devicePosition");
@@ -328,12 +361,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 },
                 actions = new List<ActionConfig>()
                 {
-                    // Device Pose
+                    // Device Pose / Device Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "devicePose",
                         localizedName = "Device Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Device"
@@ -347,12 +381,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Pointer Pose
+                    // Pointer Pose / Pointer Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "pointer",
                         localizedName = "Pointer Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Pointer"
@@ -366,12 +401,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Poke Pose
+                    // Poke Pose / Poke Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "PokePose",
                         localizedName = "Poke Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Poke"
@@ -385,12 +421,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Pinch Pose
+                    // Pinch Pose / Pinch Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "PinchPose",
                         localizedName = "Pinch Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Pinch"

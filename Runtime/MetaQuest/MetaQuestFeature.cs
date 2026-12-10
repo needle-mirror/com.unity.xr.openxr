@@ -15,6 +15,7 @@ using UnityEngine.XR.OpenXR.Features.Interactions;
 [assembly: InternalsVisibleTo("Unity.XR.OpenXR.Features.OculusQuestSupport")]
 [assembly: InternalsVisibleTo("Unity.XR.OpenXR.Features.MetaQuestSupport.Editor")]
 [assembly: InternalsVisibleTo("Unity.XRTesting")]
+[assembly: InternalsVisibleTo("Unity.XR.OpenXR.Editor.Tests")]
 namespace UnityEngine.XR.OpenXR.Features.MetaQuestSupport
 {
     /// <summary>
@@ -96,6 +97,7 @@ namespace UnityEngine.XR.OpenXR.Features.MetaQuestSupport
             internal const string QuestPro = "cambria";
             internal const string Quest3 = "eureka";
             internal const string Quest3S = "quest3s";
+            internal const string VRGlasses = "vrglasses";
         }
 
         /// <summary>
@@ -208,6 +210,7 @@ namespace UnityEngine.XR.OpenXR.Features.MetaQuestSupport
             AddTargetDevice(DeviceManifestName.QuestPro, "Quest Pro", true);
             AddTargetDevice(DeviceManifestName.Quest3, "Quest 3", true);
             AddTargetDevice(DeviceManifestName.Quest3S, "Quest 3S", true);
+            AddTargetDevice(DeviceManifestName.VRGlasses, "Meta VR Glasses", true);
         }
 
         /// <summary>

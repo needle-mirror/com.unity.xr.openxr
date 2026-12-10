@@ -30,8 +30,10 @@ namespace UnityEngine.XR.OpenXR
                 var diagnosticsSectionHandle = DiagnosticReport.GetSection("OpenXR Settings");
                 DiagnosticReport.AddSectionBreak(diagnosticsSectionHandle);
                 LogRendererSettings(diagnosticsSectionHandle);
+                LogInputSettings(diagnosticsSectionHandle);
             }
             ApplyRenderSettings();
+            ApplyInputSettings();
             ApplyPermissionSettings();
         }
 

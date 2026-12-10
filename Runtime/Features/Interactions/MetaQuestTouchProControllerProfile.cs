@@ -224,6 +224,20 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             public ButtonControl thumbProximity { get; private set; }
 
             /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="MetaQuestTouchProControllerProfile.grip"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, aliases = new[] { "deviceUnextrapolated", "gripPoseUnextrapolated" }, usage = "DeviceUnextrapolated")]
+            public PoseControl devicePoseUnextrapolated { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="MetaQuestTouchProControllerProfile.aim"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, alias = "aimPoseUnextrapolated", usage = "PointerUnextrapolated")]
+            public PoseControl pointerUnextrapolated { get; private set; }
+
+            /// <summary>
             /// A <see cref="HapticControl"/> that represents the <see cref="MetaQuestTouchProControllerProfile.hapticTrigger"/> binding.
             /// </summary>
             [Preserve, InputControl(usage = "HapticTrigger")]
@@ -274,6 +288,10 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 triggerSlide = GetChildControl<AxisControl>("triggerSlide");
                 triggerProximity = GetChildControl<ButtonControl>("triggerProximity");
                 thumbProximity = GetChildControl<ButtonControl>("thumbProximity");
+
+                devicePoseUnextrapolated = GetChildControl<PoseControl>("devicePoseUnextrapolated");
+                pointerUnextrapolated = GetChildControl<PoseControl>("pointerUnextrapolated");
+
                 hapticTrigger = GetChildControl<HapticControl>("hapticTrigger");
                 hapticThumb = GetChildControl<HapticControl>("hapticThumb");
             }
@@ -777,12 +795,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Device Pose
+                    // Device Pose / Device Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "devicePose",
                         localizedName = "Device Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Device"
@@ -796,12 +815,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Pointer Pose
+                    // Pointer Pose / Pointer Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "pointer",
                         localizedName = "Pointer Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Pointer"

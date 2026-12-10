@@ -169,10 +169,19 @@ namespace UnityEngine.XR.OpenXR.TestTooling
             var loaderPath = Path.Combine(path, $"Test_{nameof(OpenXRLoader)}.asset");
             m_OpenXrLoader = GetOrCreateAsset<OpenXRLoader>(loaderPath);
 
-#pragma warning disable CS0618
-            m_TestXrGeneralSettings?.Manager.loaders.Clear();
-            m_TestXrGeneralSettings?.Manager.loaders.Add(m_OpenXrLoader);
-#pragma warning restore CS0618
+            var managerObject = new SerializedObject(m_TestManagerSettings);
+            var loadersProperty = managerObject.FindProperty("m_Loaders");
+            if (loadersProperty == null)
+            {
+                Debug.LogError($"Failed to find the loader list on {nameof(XRManagerSettings)}. Unable to set loader {m_OpenXrLoader}.");
+            }
+            else
+            {
+                loadersProperty.ClearArray();
+                loadersProperty.InsertArrayElementAtIndex(0);
+                loadersProperty.GetArrayElementAtIndex(0).objectReferenceValue = m_OpenXrLoader;
+                managerObject.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             // Setup OpenXR Settings
             m_OpenXrSettings = ScriptableObject.CreateInstance<OpenXRSettings>();
@@ -218,7 +227,7 @@ namespace UnityEngine.XR.OpenXR.TestTooling
                 bool shouldCreate = true;
                 foreach (var f in AssetDatabase.GetSubFolders(path))
                 {
-                    if (String.Compare(Path.GetFullPath(f), Path.GetFullPath(subFolder), true) == 0)
+                    if (string.Compare(Path.GetFullPath(f), Path.GetFullPath(subFolder), true) == 0)
                     {
                         shouldCreate = false;
                         break;

@@ -142,7 +142,7 @@ namespace UnityEditor.XR.OpenXR.Features.MetaQuestSupport
                 });
             }
 
-            if (IsAppTargetingQuestPro() && IsEyeTrackingRequired())
+            if (IsAppTargetingEyeTrackingDevice() && IsEyeTrackingUsed())
             {
                 elementsToAdd.Add(
                     new ManifestElement()
@@ -236,11 +236,12 @@ namespace UnityEditor.XR.OpenXR.Features.MetaQuestSupport
             return questFeature.enableSystemKeyboard;
         }
 
-        private static bool IsAppTargetingQuestPro()
+        private static bool IsAppTargetingEyeTrackingDevice()
         {
             var questFeature = GetFeatureFromSettings<MetaQuestFeature>(BuildTargetGroup.Android);
             return questFeature.targetDevices
-                .Where(device => string.Equals(device.manifestName, MetaQuestFeature.DeviceManifestName.QuestPro))
+                .Where(device => string.Equals(device.manifestName, MetaQuestFeature.DeviceManifestName.QuestPro)
+                    || string.Equals(device.manifestName, MetaQuestFeature.DeviceManifestName.VRGlasses))
                 .Where(device => device.enabled)
                 .Any();
         }
@@ -261,7 +262,7 @@ namespace UnityEditor.XR.OpenXR.Features.MetaQuestSupport
 #endif
         private static string[] openXREyeTrackingExtensionStrings = { "XR_META_foveation_eye_tracked", "XR_EXT_eye_gaze_interaction" };
 
-        private static bool IsEyeTrackingRequired()
+        private static bool IsEyeTrackingUsed()
         {
             var openXRFeatures = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android).GetFeatures();
             foreach (var feature in openXRFeatures)

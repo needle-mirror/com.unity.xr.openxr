@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine.XR.OpenXR.Features;
+using Unity.Scripting.LifecycleManagement;
 #if UNITY_EDITOR
 using UnityEditor.XR.OpenXR.Features;
 #endif

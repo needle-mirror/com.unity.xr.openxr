@@ -99,6 +99,24 @@ namespace UnityEngine.XR.OpenXR.Features
 
             /// <summary>Tag to determine if certain action is additive and could be added to the existing profiles</summary>
             public bool isAdditive;
+
+            /// <summary>
+            /// For <see cref="ActionType.Pose"/> actions only. When true, the device also reserves space for a second
+            /// pose control named <c>&lt;name&gt;Unextrapolated</c>, located at the time input was sampled rather than
+            /// the predicted display time. The same OpenXR action and action space are used for both poses.
+            /// </summary>
+            /// <remarks>
+            /// For the unextrapolated pose to actually be sampled, it must be enabled in the OpenXR Project Settings
+            /// by setting the Unextrapolated Pose Mode setting to allow it.
+            ///
+            /// The device places the unextrapolated poses after the controls of every action that the action map declares,
+            /// so declare their controls in the device layout after all other controls of the action map.
+            /// The unextrapolated pose is kept when an additive feature marks this action as <see cref="isAdditive"/>
+            /// because it shares the binding of one of its own actions. It is ignored on actions that an additive feature
+            /// declares, both in its own action map and when it appends them to the action maps of other features.
+            /// </remarks>
+            /// <seealso cref="OpenXRSettings.unextrapolatedPoseMode"/>
+            public bool hasUnextrapolatedPoseControl;
         }
 
         /// <summary>

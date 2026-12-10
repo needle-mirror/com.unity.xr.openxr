@@ -13,7 +13,7 @@ Before you begin, make sure your project meets the conditions in [Foveated rende
 
 ## Configure the SRP foveation method
 
-To configure foveated rendering with the SRP foveation API in Unity 6 or later:
+To configure foveated rendering with the SRP foveation API:
 
 1. Open the **Project Settings** window.
 1. Under **XR Plug-in Management**, select the **OpenXR** settings.
@@ -46,9 +46,6 @@ To set either of these properties, you must first get a reference to the active 
 The following code example sets foveated rendering to the maximum level and enables gaze-based foveation, after getting the instance of the active `XRDisplaySubsystem`:
 
 [!code-csharp[FoveationSrpApiExample](../../../../com.unity.xr.openxr/Tests/Editor/CodeSamples/FoveationSrpApiExample.cs#FoveationSrpApiExample)]
-
-> [!NOTE]
-> This code example relies on methods available in Unity 6 or later. It doesn't compile in earlier versions.
 
 ## Skip the fragment density map on the final passes
 

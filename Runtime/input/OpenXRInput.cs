@@ -218,6 +218,9 @@ namespace UnityEngine.XR.OpenXR.Input
             if (!RegisterDevices(actionMaps, false))
                 return;
 
+            // The actions declared by the non-additive action maps, before additive features append their own actions to them.
+            var declaredActions = new HashSet<OpenXRInteractionFeature.ActionConfig>(actionMaps.SelectMany(actionMap => actionMap.actions));
+
             foreach (var feature in enabledInteractionFeatures.Where(f => f.IsAdditive))
             {
                 //Create action maps for additive profiles and add extra actions to non-additive profiles.
@@ -225,12 +228,13 @@ namespace UnityEngine.XR.OpenXR.Input
                 feature.AddAdditiveActions(actionMaps, additiveActionMaps[additiveActionMaps.Count - 1]);
             }
             var interactionProfiles = new Dictionary<string, List<SerializedBinding>>();
-            if (!CreateActions(actionMaps, interactionProfiles))
+            if (!CreateActions(actionMaps, interactionProfiles, declaredActions))
                 return;
             if (additiveActionMaps.Count > 0)
             {
                 RegisterDevices(additiveActionMaps, true);
-                CreateActions(additiveActionMaps, interactionProfiles);
+                // Additive action maps only contain their own actions, so every action is declared.
+                CreateActions(additiveActionMaps, interactionProfiles, null);
             }
 
             //Support Binding modifications if available
@@ -265,7 +269,21 @@ namespace UnityEngine.XR.OpenXR.Input
             return true;
         }
 
-        private static bool CreateActions(List<OpenXRInteractionFeature.ActionMapConfig> actionMaps, Dictionary<string, List<SerializedBinding>> interactionProfiles)
+        /// <summary>
+        /// Creates an OpenXR action set for each action map and an OpenXR action for each of its actions,
+        /// and collects the bindings of the actions to suggest for each interaction profile.
+        /// </summary>
+        /// <param name="actionMaps">Action maps to create the action sets and actions for.</param>
+        /// <param name="interactionProfiles">
+        /// Bindings to suggest, keyed by interaction profile. The bindings of the created actions are added to it.
+        /// </param>
+        /// <param name="declaredActions">
+        /// For non-additive action maps, the actions declared by the action maps themselves. Any other action of the
+        /// action maps was appended by an additive feature, so the device layout of the action map has no control for it.
+        /// Null for additive action maps, whose actions are all declared by the action maps themselves.
+        /// </param>
+        /// <returns>Returns true if every action set and action was created, or false if any one failed.</returns>
+        private static bool CreateActions(List<OpenXRInteractionFeature.ActionMapConfig> actionMaps, Dictionary<string, List<SerializedBinding>> interactionProfiles, HashSet<OpenXRInteractionFeature.ActionConfig> declaredActions)
         {
             foreach (var actionMap in actionMaps)
             {
@@ -287,14 +305,18 @@ namespace UnityEngine.XR.OpenXR.Input
                     // Combination of all user paths
                     var allUserPaths = bindingUserPaths.Union(deviceUserPaths).ToArray();
 
+                    var isDeclared = declaredActions?.Contains(action) ?? true;
+
                     var actionId = Internal_CreateAction(
                         actionSetId,
                         SanitizeStringForOpenXRPath(action.name),
                         action.localizedName,
                         (uint)action.type,
                         new SerializedGuid(),
-                        allUserPaths, (uint)allUserPaths.Length, action.isAdditive,
-                        action.usages?.ToArray(), (uint)(action.usages?.Count ?? 0));
+                        allUserPaths, (uint)allUserPaths.Length,
+                        action.isAdditive, isDeclared,
+                        action.usages?.ToArray(), (uint)(action.usages?.Count ?? 0),
+                        action.hasUnextrapolatedPoseControl);
 
                     if (actionId == 0)
                     {
@@ -667,6 +689,30 @@ namespace UnityEngine.XR.OpenXR.Input
             return Internal_TrySetControllerLateLatchAction(deviceId, actionHandle);
         }
 
+        /// <summary>
+        /// Gets the time that was last used to sample the unextrapolated pose controls, such as <c>devicePoseUnextrapolated</c>.
+        /// </summary>
+        /// <remarks>
+        /// The sample time is the current OpenXR runtime time when input was updated, rather than the predicted display time
+        /// used by the normal pose controls. The sample time is updated each time an unextrapolated pose is successfully
+        /// located, so it reflects the most recent input update type that sampled unextrapolated poses, as configured by
+        /// <see cref="OpenXRSettings.unextrapolatedPoseMode"/>. If sampling is later disabled, the unextrapolated pose
+        /// controls keep their last values, and this method continues to return the time those values were sampled.
+        /// </remarks>
+        /// <param name="sampleTime">When this method returns <see langword="true"/>, the last sample time. Otherwise, <see langword="default"/>.</param>
+        /// <returns>Returns <see langword="true"/> if an unextrapolated pose has been sampled. Otherwise, <see langword="false"/>.</returns>
+        public static bool TryGetUnextrapolatedSampleTime(out UnextrapolatedSampleTime sampleTime)
+        {
+            if (!Internal_TryGetLastUnextrapolatedSampleTime(out var xrTime))
+            {
+                sampleTime = default;
+                return false;
+            }
+
+            sampleTime = new UnextrapolatedSampleTime(xrTime);
+            return true;
+        }
+
         [StructLayout(LayoutKind.Explicit, Size = k_Size)]
         private struct GetInternalDeviceIdCommand : IInputDeviceCommandInfo
         {
@@ -828,6 +874,10 @@ namespace UnityEngine.XR.OpenXR.Input
         [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool Internal_TrySetControllerLateLatchAction(uint deviceId, ulong actionId);
 
+        [DllImport(Library, EntryPoint = "OpenXRInputProvider_TryGetLastUnextrapolatedSampleTime")]
+        [return: MarshalAs(UnmanagedType.U1)]
+        static extern bool Internal_TryGetLastUnextrapolatedSampleTime(out long xrTime);
+
         [DllImport(Library, EntryPoint = "OpenXRInputProvider_GetActionIsActive")]
         [return: MarshalAs(UnmanagedType.U1)]
         private static extern bool Internal_GetActionIsActive(uint deviceId, string name);
@@ -843,7 +893,7 @@ namespace UnityEngine.XR.OpenXR.Input
         private static extern ulong Internal_CreateActionSet(string name, string localizedName, SerializedGuid guid);
 
         [DllImport(Library, EntryPoint = "OpenXRInputProvider_CreateAction", CharSet = CharSet.Ansi)]
-        private static extern ulong Internal_CreateAction(ulong actionSetId, string name, string localizedName, uint actionType, SerializedGuid guid, string[] userPaths, uint userPathCount, [MarshalAs(UnmanagedType.I1)] bool isAdditive, string[] usages, uint usageCount);
+        private static extern ulong Internal_CreateAction(ulong actionSetId, string name, string localizedName, uint actionType, SerializedGuid guid, string[] userPaths, uint userPathCount, [MarshalAs(UnmanagedType.I1)] bool isAdditive, [MarshalAs(UnmanagedType.I1)] bool isDeclared, string[] usages, uint usageCount, [MarshalAs(UnmanagedType.I1)] bool hasUnextrapolatedPoseControl);
 
         [DllImport(Library, EntryPoint = "OpenXRInputProvider_SuggestBindings", CharSet = CharSet.Ansi)]
         [return: MarshalAs(UnmanagedType.U1)]

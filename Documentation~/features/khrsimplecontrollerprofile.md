@@ -16,7 +16,9 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 |`/input/select/click`| select | Boolean |
 |`/input/menu/click` | menu | Boolean |
 |`/input/grip/pose` | devicePose | Pose |
-|`/input/aim/pose` | pointerPose | Pose |
+|`/input/grip/pose` | devicePoseUnextrapolated | Pose |
+|`/input/aim/pose` | pointer | Pose |
+|`/input/aim/pose` | pointerUnextrapolated | Pose |
 |`/output/haptic` | haptic | Vibrate |
 | Unity Layout Only  | isTracked | Flag Data |
 | Unity Layout Only  | trackingState | Flag Data |
@@ -26,3 +28,5 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 | Unity Layout Only  | pointerRotation | Quaternion |
 
 [!include[](snippets/unity-layout.md)]
+
+[!include[](snippets/unextrapolated-poses.md)]

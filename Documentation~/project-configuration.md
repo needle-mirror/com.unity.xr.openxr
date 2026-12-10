@@ -18,6 +18,8 @@ Some OpenXR features require specific Unity Project settings to function properl
 * **[OpenXR features](#openxr-features)**: select the specific OpenXR features that you want to use.
 * **[Render Mode](#render-mode)**: choose the rendering strategy.
 * **[Latency Optimization](#latency-optimization)**: choose how the OpenXR plug-in minimizes latency for input polling or rendering.
+* **[Unextrapolated Pose Mode](#unextrapolated-pose-mode)**: choose the input updates during which the unextrapolated poses of pose actions are sampled.
+* **[Use OpenXR Predicted Time](#predicted-time)**: choose the clock that Unity uses for frame time.
 * **[Color Submission Mode](#color-submission-mode)**: choose how color information is passed to the renderer.
 * **[Depth Submission Mode](#depth-submission-mode)**: choose how depth information is passed to the renderer.
 * **[Play Mode OpenXR Runtime](#openxr-runtime)** (Editor): choose which OpenXR plug-in to use when running in the Unity Editor Play mode.
@@ -156,6 +158,63 @@ namespace UnityEngine.XR.OpenXR.CodeSamples.Tests
 }
 ```
 
+<a name="unextrapolated-pose-mode"></a>
+### Set the unextrapolated pose mode
+
+Some interaction profiles provide an unextrapolated pose control alongside a pose control, such as `devicePoseUnextrapolated` alongside `devicePose`. The normal pose control is located at the predicted display time of the frame, while the unextrapolated pose control is located at the time input was sampled. Refer to [Unextrapolated poses](xref:openxr-input#unextrapolated-poses) for more information.
+
+The **Unextrapolated Pose Mode** setting controls the input updates during which Unity samples the unextrapolated poses. Each sample adds a call to locate the pose, so only enable the input updates during which your project reads the unextrapolated poses.
+
+By default, **Unextrapolated Pose Mode** is set to **None**. This means that some pose controls on input devices, such as `devicePoseUnextrapolated`, will not be usable as they will always be the default untracked pose.
+
+|**Option** | **Description** |
+| --------- | --------------- |
+|**None** | Unity doesn't sample the unextrapolated poses. |
+|**Update** | Unity samples the unextrapolated poses during the input update that happens before the frame update. |
+|**Before Render** | Unity samples the unextrapolated poses during the input update that happens just before rendering. |
+|**Update And Before Render** | Unity samples the unextrapolated poses during both the update and before render input updates. |
+
+When Unity doesn't sample the unextrapolated poses during an input update, the unextrapolated pose controls keep the values from their last sample.
+
+> [!NOTE]
+> Sampling unextrapolated poses requires the OpenXR runtime to support a time conversion extension for the platform. If the runtime doesn't support it, the unextrapolated pose controls report an untracked pose regardless of this setting. To learn more, refer to [Runtime requirements](xref:openxr-input#unextrapolated-poses-requirements).
+
+To set the **Unextrapolated Pose Mode**:
+
+1. Open the **Project Settings** window (menu: **Edit &gt; Project Settings**).
+2. Click **XR Plug-in Management** to expand the plug-in section (if necessary).
+3. Select **OpenXR** in the list of XR plug-ins.
+4. Select the tab for a platform build target to view the features for that target.
+5. Choose the desired **Unextrapolated Pose Mode**.
+
+You can also change the **Unextrapolated Pose Mode** at runtime by setting [`OpenXRSettings.unextrapolatedPoseMode`](xref:UnityEngine.XR.OpenXR.OpenXRSettings.unextrapolatedPoseMode). The new value applies from the next input update. If an unextrapolated pose has been sampled and this setting is later set to None to disable sampling, the existing pose value will be retained. A value set at runtime isn't saved to your project settings, and Unity restores the value from your project settings when the OpenXR loader initializes again.
+
+<a name="predicted-time"></a>
+### Set predicted time
+
+The **Use OpenXR Predicted Time** setting selects the clock that Unity uses to calculate [Time.deltaTime](xref:UnityEngine.Time.deltaTime) and other values derived from frame time, including the [FixedUpdate](xref:UnityEngine.MonoBehaviour.FixedUpdate) step.
+
+|**State** | **Frame time source** |
+| ---------- | --------------------- |
+|**Enabled** (default) | Unity uses the display time that the OpenXR runtime predicts for each frame. `Time.deltaTime` follows the refresh rate of the headset display and has less variance from frame to frame. |
+|**Disabled** | Unity calculates frame time the same way as on non-XR platforms. |
+
+Disable this setting if your project needs `Time.deltaTime` to behave the same on OpenXR devices and on non-XR platforms.
+
+To enable or disable **Use OpenXR Predicted Time**:
+
+1. Open the **Project Settings** window (menu: **Edit &gt; Project Settings**).
+2. Select **XR Plug-in Management** to expand the plug-in section (if necessary).
+3. Choose **OpenXR** from the list of XR plug-ins.
+4. Select the tab for a platform build target to view the features for that target.
+5. Enable or disable **Use OpenXR Predicted Time**.
+
+> [!NOTE]
+> In Play mode, Unity uses the OpenXR settings from the **Standalone** tab.
+
+> [!NOTE]
+> If you change `OpenXRSettings.useOpenXRPredictedTime` at runtime, the change takes effect the next time the XR display starts.
+
 <a name="color-submission-mode"></a>
 ### Set the color submission mode
 
@@ -172,6 +231,18 @@ high-dynamic range (HDR). You might experience better performance on some device
 |**5,6,5 bit packed (LDR, mobile)**|Compact packed format typically only used on low performance mobile devices and low gamut displays.|
 |**11,11,10 bit packed floating-point (HDR)**|Packed color-only format using 11bpc unsigned float for red and green channels and 10bpc for blue.|
 
+To set the color submission mode:
+
+1. Open the **Project Settings** window (menu: **Edit &gt; Project Settings**).
+2. Click **XR Plug-in Management** to expand the plug-in section (if necessary).
+3. Select **OpenXR** in the list of XR plug-ins.
+4. Select the tab for a platform build target to view the features for that target.
+5. Uncheck **Auto Color Submission Mode**.
+6. Choose the desired **Color Submission Mode**s and sort according to priority (the order the list
+   is in sets the priority; actual selection depends on graphics API and hardware support.)
+   **8 bits per channel (LDR, default)** can be reordered but cannot be removed; it is a safe
+   fallback.
+
 The best choice depends on your use case, platform, and target devices. Larger HDR formats will
 generally encounter lower performance especially on lower-spec hardware, but generally provide
 better rendering integrity in scenes with high dynamic range or luminance gradients (where banding
@@ -184,18 +255,6 @@ Reasonable rules of thumb when choosing a setting:
   performance testing.
 * For mobile XR devices, HDR swapchains are generally unsupported. In most cases it's best to stick
   to **Auto Color Submission Mode** or **8 bits per channel (LDR, default)**.
-
-To set the color submission mode:
-
-1. Open the **Project Settings** window (menu: **Edit &gt; Project Settings**).
-2. Click **XR Plug-in Management** to expand the plug-in section (if necessary).
-3. Select **OpenXR** in the list of XR plug-ins.
-4. Select the tab for a platform build target to view the features for that target.
-5. Uncheck **Auto Color Submission Mode**.
-6. Choose the desired **Color Submission Mode**s and sort according to priority (the order the list
-   is in sets the priority; actual selection depends on graphics API and hardware support.)
-   **8 bits per channel (LDR, default)** can be reordered but cannot be removed; it is a safe
-   fallback.
 
 <a name="depth-submission-mode"></a>
 ### Set the depth submission mode

@@ -17,7 +17,7 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 | OpenXR Path | Unity Control Name | Type |
 |----|----|----|
 |`/input/grip/pose` | devicePose | Pose |
-|`/input/aim/pose` | pointerPose | Pose |
+|`/input/aim/pose` | pointer | Pose |
 |`/input/pinch_ext/pose` | pinchPose | Pose |
 |`/input/poke_ext/pose` | pokePose | Pose |
 

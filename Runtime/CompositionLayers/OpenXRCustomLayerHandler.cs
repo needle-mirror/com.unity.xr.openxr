@@ -208,6 +208,8 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         static readonly OpenXRLayerUtility.StereoSwapchainCallbackDelegate
             s_OnCreatedStereoSwapchainCallback = OnCreatedStereoSwapchainCallback;
 
+        readonly HashSet<int> m_StereoMismatchWarnedLayerIds = new HashSet<int>();
+
         /// <summary>
         /// Deinitializes this instance of <c>OpenXRCustomLayerHandler&lt;T&gt;</c>.
         /// </summary>
@@ -530,6 +532,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         {
             OpenXRLayerUtility.ReleaseSwapchain(removedLayerId);
             OpenXRLayerSwapchainRegistry.Remove(removedLayerId);
+            OpenXRLayerUtility.ForgetAndroidSurfaceFailure(removedLayerId);
             if (m_LayerInfos.ContainsKey(removedLayerId))
             {
                 OpenXRLayerUtility.RemoveActiveLayer(m_LayerInfos[removedLayerId].Layer.Order);
@@ -539,6 +542,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             m_RenderInfos.Remove(removedLayerId);
             m_PendingSwapchainCreateInfos.Remove(removedLayerId);
             m_NativeLayerSwapchainVersions.Remove(removedLayerId);
+            m_StereoMismatchWarnedLayerIds.Remove(removedLayerId);
         }
 
         /// <summary>
@@ -791,6 +795,8 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                 || OpenXRLayerUtility.GetSourceTexture(texturesExtension) == TexturesExtension.SourceTextureEnum.AndroidSurface)
                 return true;
 
+            WarnIfStereoTexturesMismatch(layerInfo.Id, texturesExtension);
+
             if (m_RenderInfos.TryGetValue(layerInfo.Id, out var layerRenderInfo))
             {
                 layerRenderInfo.IsNewTexture = layerRenderInfo.Texture != texturesExtension.LeftTexture;
@@ -917,6 +923,21 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                         handle = swapchainHandleLeft, secondStereoHandle = swapchainHandleRight
                     });
             });
+        }
+
+        void WarnIfStereoTexturesMismatch(int layerId, TexturesExtension texturesExtension)
+        {
+            if (m_StereoMismatchWarnedLayerIds.Contains(layerId))
+            {
+                return;
+            }
+
+            if (OpenXRStereoLayerData.IsStereoRequested(texturesExtension)
+                && !OpenXRLayerUtility.ValidateStereoPropertiesForTexture(texturesExtension))
+            {
+                Debug.LogWarning(OpenXRLayerUtility.MismatchedStereoTextureWarning, texturesExtension);
+                m_StereoMismatchWarnedLayerIds.Add(layerId);
+            }
         }
     }
 }

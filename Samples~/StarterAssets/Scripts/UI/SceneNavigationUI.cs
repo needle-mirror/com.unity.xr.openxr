@@ -1,6 +1,8 @@
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 using UnityEngine.UI;
 using UnityEditor;
 
@@ -12,8 +14,11 @@ namespace UnityEngine.XR.OpenXR.Samples
 {
     public class SceneNavigationUI : MonoBehaviour
     {
+#if UNITY_6000_5_OR_NEWER
         [NoAutoStaticsCleanup]
+#endif
         public static SceneNavigationUI instance;
+
         public Text sceneLabel;
         public Dropdown sceneSelectionDropdown;
 

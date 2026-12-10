@@ -146,6 +146,20 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             public PoseControl pointer { get; private set; }
 
             /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="OculusTouchControllerProfile.grip"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, aliases = new[] { "deviceUnextrapolated", "gripPoseUnextrapolated" }, usage = "DeviceUnextrapolated")]
+            public PoseControl devicePoseUnextrapolated { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="OculusTouchControllerProfile.aim"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, alias = "aimPoseUnextrapolated", usage = "PointerUnextrapolated")]
+            public PoseControl pointerUnextrapolated { get; private set; }
+
+            /// <summary>
             /// A [ButtonControl](xref:UnityEngine.InputSystem.Controls.ButtonControl) required for backwards compatibility with the XRSDK layouts. This represents the overall tracking state of the device. This value is equivalent to mapping devicePose/isTracked.
             /// </summary>
             [Preserve, InputControl(offset = 28, usage = "IsTracked")]
@@ -170,7 +184,7 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             new public QuaternionControl deviceRotation { get; private set; }
 
             /// <summary>
-            /// A [Vector3Control](xref:UnityEngine.InputSystem.Controls.Vector3Control) required for back compatibility with the XRSDK layouts. This is the pointer position. This value is equivalent to mapping pointerPose/position.
+            /// A [Vector3Control](xref:UnityEngine.InputSystem.Controls.Vector3Control) required for backwards compatibility with the XRSDK layouts. This is the pointer position. This value is equivalent to mapping pointerPose/position.
             /// </summary>
             [Preserve, InputControl(offset = 96)]
             public Vector3Control pointerPosition { get; private set; }
@@ -210,6 +224,8 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
 
                 devicePose = GetChildControl<PoseControl>("devicePose");
                 pointer = GetChildControl<PoseControl>("pointer");
+                devicePoseUnextrapolated = GetChildControl<PoseControl>("devicePoseUnextrapolated");
+                pointerUnextrapolated = GetChildControl<PoseControl>("pointerUnextrapolated");
 
                 isTracked = GetChildControl<ButtonControl>("isTracked");
                 trackingState = GetChildControl<IntegerControl>("trackingState");
@@ -678,12 +694,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Device Pose
+                    // Device Pose / Device Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "devicePose",
                         localizedName = "Device Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Device"
@@ -697,12 +714,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Pointer Pose
+                    // Pointer Pose / Pointer Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "pointer",
                         localizedName = "Pointer Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Pointer"

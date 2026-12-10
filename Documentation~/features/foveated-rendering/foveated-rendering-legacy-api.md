@@ -5,7 +5,7 @@ uid: openxr-foveated-rendering-legacy-api
 
 Configure the legacy foveation method with the Meta XR Core SDK, then set the foveation level at runtime.
 
-The legacy API supports Meta Quest headsets only, and might not work on other devices. Use it when your project targets the Built-In Render Pipeline, which the scriptable render pipeline (SRP) foveation API doesn't support.
+The legacy API requires the Universal Render Pipeline (URP) and supports Meta Quest headsets only. It might not work on other devices.
 
 > [!NOTE]
 > The Meta XR Core SDK is a third-party package that Unity doesn't control. The OpenXR features and API it provides can change without notice.

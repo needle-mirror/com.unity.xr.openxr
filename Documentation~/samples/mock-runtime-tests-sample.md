@@ -26,7 +26,7 @@ If you need a more detailed description on the low-level testing tools available
 To use this sample, your project must include the folllowing packages:
 
 1. [Test Framework](https://docs.unity3d.com/6000.2/Documentation/Manual/test-framework/test-framework-introduction.html).
-2. [OpenXR Plugin](../index.md), version 1.16.0 or later.
+2. [OpenXR Plugin](../index.md).
 
 ## Initial setup
 

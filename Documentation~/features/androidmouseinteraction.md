@@ -26,14 +26,18 @@ The following table outlines the mapping between the OpenXR paths and Unity's im
 | OpenXR Path | Unity Control Name | Type |
 |----|----|-----|
 | `/input/aim/pose` | aim | Pose |
+| `/input/aim/pose` | aimUnextrapolated | Pose |
 | `/input/select/click` | click | Boolean |
 | `/input/secondary_android/click` | secondaryClick | Boolean |
 | `/input/tertiary_android/click` | tertiaryClick | Boolean |
 | `/input/scroll_android/value` | scroll | Vector2 |
 
+[!include[](snippets/unextrapolated-poses.md)]
+
 ### Control Descriptions
 
 - **aim**: A 3D pointer ray pose for interaction with position at the user's head and -Z as the forward aiming direction.
+- **aimUnextrapolated**: The same aim pose as **aim**, located at the time input was sampled rather than the predicted display time. Unity only samples it when you set the [Unextrapolated Pose Mode](xref:openxr-project-config#unextrapolated-pose-mode).
 - **click**: Primary mouse button (typically left-click). Returns `true` when pressed.
 - **secondaryClick**: Secondary mouse button (typically right-click). Returns `true` when pressed.
 - **tertiaryClick**: Tertiary mouse button (typically scroll wheel button or middle button). Returns `true` when pressed.

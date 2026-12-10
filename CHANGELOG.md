@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 > When updating the Changelog, please ensure we follow the standards for ordering headers as outlined here: [US-0039](https://standards.ds.unity3d.com/Standards/US-0039/). Specifically: Under ## headers, ### \<type\> headers are listed in this order: Added, Changed, Deprecated, Removed, Fixed, Security
 -->
 
+## [7.0.0-pre.2] - 2026-12-10
+
+### Added
+
+* Added a `Meta VR Glasses` option to `Target Devices` in the Meta Quest Support settings.
+* Added unextrapolated pose controls to the device layouts of the interaction profiles, such as `devicePoseUnextrapolated` and `pointerUnextrapolated`. Each unextrapolated pose control uses the same OpenXR path as the normal pose control, but is located at the time input was sampled rather than the predicted display time. For more information refer to [Unextrapolated poses](xref:openxr-input#unextrapolated-poses).
+* Added `OpenXRInteractionFeature.ActionConfig.hasUnextrapolatedPoseControl` to let custom interaction features add an unextrapolated pose control for a non-additive pose action. The device layout must declare a matching `PoseControl` named with the `Unextrapolated` suffix, laid out after the controls of every other action the action map declares.
+* Added the **Unextrapolated Pose Mode** OpenXR setting, `OpenXRSettings.unextrapolatedPoseMode`, to choose whether the unextrapolated poses of pose actions are sampled. For more information refer to [Set the unextrapolated pose mode](xref:openxr-project-config#unextrapolated-pose-mode).
+* Added `OpenXRInput.TryGetUnextrapolatedSampleTime` to get the `XrTime` that was last used to sample the unextrapolated pose controls, returned as an `UnextrapolatedSampleTime`.
+
+### Changed
+
+* Changed the soft shadows project validation rule to check only the Universal Render Pipeline asset. Unity 7000.0 doesn't support the Built-in Render Pipeline, and the rule no longer reads or sets `QualitySettings.shadows`, which is obsolete as of Unity 7000.0.0a22.
+
+### Fixed
+
+* Fixed audio output and microphone input staying on the Meta Quest headset after OpenXR shuts down in the Editor. Previously, they only returned to the Windows default devices after an Editor restart.
+* Fixed a compiler error (CS0619) in `MockOpenXREnvironment` with versions of the XR Plug-in Management package that make `XRManagerSettings.loaders` obsolete as an error.
+* Fixed `OpenXRLayerUtility.GetLayerAndroidSurfaceObject` logging an error every frame while a layer's Android Surface is still being created. The error is now logged once per layer id until that layer is removed.
+* Fixed obsolete function call raising errors against XR Management versions between 4.6-4.7, and against the new XR Foundation Package
+* Fixed hand interaction profile microgesture devices staying connected after the hand interaction profile device disconnects.
+
 ## [7.0.0-pre.1] - 2026-11-14
 
 ### Added
@@ -21,6 +43,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Added `XrStationaryReferenceSpaceFeature.stationarySpaceChanged` event, raised when the runtime reports a reference space change for the stationary reference space.
 * Added `OpenXRFeature.OnReferenceSpaceChanged`, called when the runtime reports a reference space change.
 * Added `XrStationaryReferenceSpaceFeature.GetStationarySpaceGenerationId`, returning an `OpenXRResultStatus`, for querying the generation ID (`XrUuid`) of the stationary reference space (`XR_EXT_stationary_reference_space`). The runtime assigns a new generation ID when it can't relocate the previous stationary reference space origin and starts a new one. Recentering doesn't change the generation ID.
+* Added a warning, logged once per layer, when a stereo composition layer's left and right textures have a different size, dimension or mip count. Both eyes use the left texture's properties.
 
 ### Changed
 

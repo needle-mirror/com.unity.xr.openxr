@@ -53,11 +53,19 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             [Preserve, InputControl(offset = 0, usages = new[] { "Device", "gaze" })]
             public PoseControl pose { get; private set; }
 
+            /// <summary>
+            /// A <see cref="PoseControl"/> representing the <see cref="EyeGazeInteraction.pose"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, usages = new[] { "DeviceUnextrapolated", "gazeUnextrapolated" })]
+            public PoseControl poseUnextrapolated { get; private set; }
+
             /// <inheritdoc/>
             protected override void FinishSetup()
             {
                 base.FinishSetup();
                 pose = GetChildControl<PoseControl>("pose");
+                poseUnextrapolated = GetChildControl<PoseControl>("poseUnextrapolated");
             }
         }
 
@@ -165,12 +173,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 },
                 actions = new List<ActionConfig>()
                 {
-                    // Pointer Pose
+                    // Pointer Pose / Pointer Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "pose",
                         localizedName = "Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Device",

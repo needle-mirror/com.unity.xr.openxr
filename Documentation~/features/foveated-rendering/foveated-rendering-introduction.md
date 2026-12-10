@@ -8,7 +8,7 @@ Learn how OpenXR devices implement foveated rendering, and how the two foveation
 Foveated rendering is an optimization technique that can speed up rendering with minimal perceived impact on visual quality. Foveated rendering works by lowering the resolution of areas in the user's peripheral vision. On headsets that support both eye tracking and foveated rendering, the device can center the high-resolution area where the user looks. Without eye tracking, the high-resolution area stays fixed near the middle of the screen. Users are more likely to notice fixed foveated rendering, because they can shift their eyes to look at the peripheral areas.
 
 > [!NOTE]
-> Quad views is a type of foveated rendering that uses a different rendering technique. You can't use both quad views and foveated rendering in your project. For more information about quad views, refer to [Compare quad views and foveated rendering](xref:openxr-quad-views#compare-quad-views-and-foveated-rendering).
+> Quad views is a foveation method that uses a different rendering technique from the two methods this page describes. Your project uses one method at a time. For more information, refer to [Compare quad views with other foveation methods](xref:openxr-quad-views#compare-quad-views-and-foveated-rendering).
 
 ## Shader compatibility
 

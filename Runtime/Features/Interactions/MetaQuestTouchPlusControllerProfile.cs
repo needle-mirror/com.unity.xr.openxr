@@ -218,6 +218,20 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
             public ButtonControl thumbProximity { get; private set; }
 
             /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="MetaQuestTouchPlusControllerProfile.grip"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, aliases = new[] { "deviceUnextrapolated", "gripPoseUnextrapolated" }, usage = "DeviceUnextrapolated")]
+            public PoseControl devicePoseUnextrapolated { get; private set; }
+
+            /// <summary>
+            /// A <see cref="PoseControl"/> that represents the <see cref="MetaQuestTouchPlusControllerProfile.aim"/> OpenXR binding,
+            /// located at the time input was sampled rather than the predicted display time.
+            /// </summary>
+            [Preserve, InputControl(offset = 0, alias = "aimPoseUnextrapolated", usage = "PointerUnextrapolated")]
+            public PoseControl pointerUnextrapolated { get; private set; }
+
+            /// <summary>
             /// Internal call used to assign controls to the correct element.
             /// </summary>
             protected override void FinishSetup()
@@ -255,6 +269,9 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                 triggerSlide = GetChildControl<AxisControl>("triggerSlide");
                 triggerProximity = GetChildControl<ButtonControl>("triggerProximity");
                 thumbProximity = GetChildControl<ButtonControl>("thumbProximity");
+
+                devicePoseUnextrapolated = GetChildControl<PoseControl>("devicePoseUnextrapolated");
+                pointerUnextrapolated = GetChildControl<PoseControl>("pointerUnextrapolated");
             }
         }
 
@@ -744,12 +761,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Device Pose
+                    // Device Pose / Device Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "devicePose",
                         localizedName = "Device Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Device"
@@ -763,12 +781,13 @@ namespace UnityEngine.XR.OpenXR.Features.Interactions
                             }
                         }
                     },
-                    // Pointer Pose
+                    // Pointer Pose / Pointer Unextrapolated Pose
                     new ActionConfig()
                     {
                         name = "pointer",
                         localizedName = "Pointer Pose",
                         type = ActionType.Pose,
+                        hasUnextrapolatedPoseControl = true,
                         usages = new List<string>()
                         {
                             "Pointer"
