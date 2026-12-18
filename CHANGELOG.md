@@ -9,15 +9,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 > When updating the Changelog, please ensure we follow the standards for ordering headers as outlined here: [US-0039](https://standards.ds.unity3d.com/Standards/US-0039/). Specifically: Under ## headers, ### \<type\> headers are listed in this order: Added, Changed, Deprecated, Removed, Fixed, Security
 -->
 
-## [1.19.0] - 2026-10-16
+## [1.19.1] - 2026-12-18
 
-### Added
+### Changed
+
+* Upgraded the Android NDK version used to build the native plug-ins from r16b to r25b. This upgrade has no effect on your app's behavior.
+
+### Fixed
+
+* Fixed obsolete warnings when using XR Composition Layers 2.7.0 or newer.
+* Fixed composition layers to keep rendering, without blank frames, after `CompositionLayer.ChangeLayerDataType` switches between types that share a swapchain, such as quad and cylinder. Switching to a type that needs a different swapchain, such as quad to cube, logs a warning that the layer must be recreated to change to that type.
+
+## [1.19.0] - 2026-10-16
 
 ### Changed
 
 * Changed static image layers that use a single texture for both eyes to stop acquiring a new swapchain image every frame once their images are written, removing per-frame swapchain work for layers whose content doesn't change.
-
-### Deprecated
 
 ### Removed
 
@@ -34,8 +41,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Fixed issue in the Sample Starter Assets to properly navigate scenes using the scene navigator.
 * Fixed an issue where OpenXR Plug-in would save changes to all assets in your project on domain reloads, when it should have only saved changes to its OpenXR Settings asset.
 * Fixed incorrect left and right eye poses reported by the HMD while the head was moving. Eye positions did not follow the head's rotation, and eye rotations were wrong on devices whose views are rotated relative to the head.
-
-### Security
 
 ## [1.19.0-pre.2] - 2026-10-02
 
@@ -119,8 +124,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   * Fixed some conditions for enabling Project Validation rules related to D-Pad Binding and Palm Pose features when only the Eye Gaze Interaction Profile is enabled.
 * Fixed an issue where package setting assets would be refreshed on Unity Editor startup, causing import errors. This was implemented by separating refreshing OpenXR Features from querying OpenXR Features.
 * Fixed compilation errors caused by lack of StaticCleanup attributes in Unity 6.7.
-
-### Security
 
 ## [1.18.0-pre.2] - 2026-06-16
 

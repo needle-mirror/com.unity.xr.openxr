@@ -226,7 +226,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                     return false;
                 }
 
-                m_ProjectionData.Add(layer.Id, new ProjectionData
+                SetProjectionData(layer.Id, new ProjectionData
                 {
                     layer = layer,
                     nativeViews = nativeViews,
@@ -268,7 +268,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
                 rightCamera.enabled = false;
             }
 
-            m_ProjectionData.Add(layer.Id, new ProjectionData
+            SetProjectionData(layer.Id, new ProjectionData
             {
                 layer = layer,
                 nativeViews = nativeViews,
@@ -278,6 +278,14 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             });
 
             return true;
+        }
+
+        static void SetProjectionData(int layerId, ProjectionData projectionData)
+        {
+            if (m_ProjectionData.Remove(layerId, out var existingProjectionData))
+                existingProjectionData.Dispose();
+
+            m_ProjectionData.Add(layerId, projectionData);
         }
 
         /// <summary>
@@ -355,7 +363,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
         // Used to hault calls to GetStereoProjectionMatrix before the main camera's projection matrix has been initialized
         void OnCameraPostRender(Camera cam)
         {
-            var mainCamera = CompositionLayerManager.mainCameraCache;
+            var mainCamera = OpenXRLayerUtility.MainCameraCache;
             if (m_isMainCameraRendered || mainCamera == null || cam != mainCamera)
                 return;
 
@@ -384,7 +392,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
 
         void UpdateProjectionRig(ProjectionData projectionData)
         {
-            var mainCamera = CompositionLayerManager.mainCameraCache;
+            var mainCamera = OpenXRLayerUtility.MainCameraCache;
             var leftCamera = projectionData.rigCameras[0];
             var rightCamera = projectionData.rigCameras[1];
 

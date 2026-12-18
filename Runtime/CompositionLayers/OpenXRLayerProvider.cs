@@ -322,6 +322,7 @@ namespace UnityEngine.XR.OpenXR.CompositionLayers
             }
 
             LayerHandlers.Clear();
+            OpenXRLayerSwapchainRegistry.Clear();
             OpenXRLayerUtility.ClearCubemapConversionCache();
             OpenXRLayerUtility.ClearRenderTextureCache();
             isStarted = false;

@@ -80,6 +80,11 @@
             "name": "com.unity.xr.compositionlayers",
             "expression": "2.6.0",
             "define": "XR_COMPOSITION_LAYERS_2_6_OR_GREATER"
+        },
+        {
+            "name": "com.unity.xr.compositionlayers",
+            "expression": "2.7.0",
+            "define": "XR_COMPOSITION_LAYERS_2_7_OR_GREATER"
         }
     ],
     "noEngineReferences": false
